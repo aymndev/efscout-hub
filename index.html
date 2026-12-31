@@ -502,76 +502,118 @@
     </section>
   </div>
 
-  <!-- ==================== MODAL: PLAYER DETAIL (26 STATS + 13-POS HEATMAP + PROGRESSION) ==================== -->
-  <div id="player-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-5 space-y-4">
-      <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div id="modal-card-art" class="w-20 h-28 shrink-0"></div>
-          <div class="min-w-0 space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 id="modal-name" class="text-base sm:text-lg font-bold truncate">Kylian Mbappé</h3>
-              <span id="modal-tier-badge" class="px-2 py-0.5 rounded text-xs font-semibold">Show Time</span>
-            </div>
-            <p id="modal-meta" class="text-xs text-[var(--muted-foreground)]">Goal Poacher · Madrid Chamartín · FRA</p>
-            <div id="modal-bio-pills" class="flex flex-wrap gap-1.5 text-xs"></div>
-            <div class="pt-1 flex flex-wrap items-center gap-2">
-              <label class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90">
-                Upload Custom Photo
-                <input id="modal-photo-upload" type="file" accept="image/*" class="hidden" />
-              </label>
-              <span id="modal-selected-pos-ovr" class="text-xs font-mono font-bold text-[var(--primary)]">CF: 105 OVR</span>
-            </div>
-          </div>
-        </div>
-        <button id="btn-close-modal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Close</button>
-      </div>
+  <!-- ==================== MODAL: EFHUB-STYLE PLAYER DETAIL SCREEN ==================== -->
+  <div id="player-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#0e1026] border border-[#23274a] rounded-2xl w-full max-w-6xl max-h-[94vh] overflow-y-auto text-slate-100 shadow-2xl">
 
-      <!-- Progression Points + 13-Position Pitch Heatmap -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div class="md:col-span-8 bg-[var(--content)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-xs font-bold">Progression Points</span>
-              <span id="modal-points-left" class="ml-2 px-2 py-0.5 rounded text-xs font-mono bg-[var(--secondary)] text-[var(--primary)]">0 pts left</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="flex items-center gap-1.5 text-xs cursor-pointer">
-                <input id="modal-mgr-boost" type="checkbox" checked class="accent-[var(--primary)]" />
-                <span>Coach Boost (+<span id="modal-mgr-boost-val">3</span>)</span>
-              </label>
-              <button id="btn-prog-auto" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Auto</button>
-              <button id="btn-prog-reset" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Reset</button>
-            </div>
-          </div>
-          <div id="modal-prog-controls" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      <!-- Top Action Bar -->
+      <div class="sticky top-0 z-20 bg-[#121530]/95 backdrop-blur border-b border-[#23274a] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-5 text-xs font-bold">
+          <span class="text-white border-b-2 border-[#a3e635] pb-1">Stats</span>
+          <span id="modal-tier-badge" class="px-2 py-0.5 rounded text-xs font-semibold">Show Time</span>
+          <span id="modal-selected-pos-ovr" class="font-mono text-[#a3e635]">AMF 99</span>
         </div>
-
-        <!-- 13-Position Heatmap -->
-        <div class="md:col-span-4 bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-2 flex flex-col items-center">
-          <div class="w-full flex items-center justify-between text-xs">
-            <span class="font-bold">13-Position Map</span>
-            <span class="text-[var(--muted-foreground)]">Tap pos</span>
-          </div>
-          <svg id="modal-pos-heatmap" viewBox="0 0 180 210" class="w-full max-w-[180px] h-auto"></svg>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button id="btn-modal-compare" class="px-3 py-1.5 rounded-lg font-semibold bg-[#1b2042] hover:bg-[#252c58] text-slate-200 transition-colors">⇄ Compare</button>
+          <button id="btn-modal-add-squad" class="px-3 py-1.5 rounded-lg font-semibold bg-[#1b2042] hover:bg-[#252c58] text-slate-200 transition-colors">+ Add To Squad</button>
+          <label class="px-3 py-1.5 rounded-lg font-semibold bg-[#1b2042] hover:bg-[#252c58] text-slate-200 cursor-pointer transition-colors">
+            Upload Photo
+            <input id="modal-photo-upload" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btn-close-modal" class="px-3 py-1.5 rounded-lg font-bold bg-[#252c58] hover:bg-rose-600 text-white transition-colors">✕ Close</button>
         </div>
       </div>
 
-      <!-- All 26 Attributes Categorized -->
-      <div id="modal-stats-categories" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="p-4 sm:p-6 space-y-5">
+        <!-- HERO SECTION (3 Columns: Card+Bio Pills | Name+Manager | 13-Position Rating Grid) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-      <!-- Skills & Actions -->
-      <div class="space-y-2 pt-2 border-t border-[var(--border)]">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold">Player Skills</span>
-          <span id="modal-booster-label" class="font-semibold text-[var(--primary)]">Booster: None</span>
+          <!-- Col 1: Left Pills + Large Card + Right Pills + Booster -->
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+            <div class="flex items-stretch justify-center gap-2">
+              <!-- Left Bio Pills -->
+              <div id="modal-left-pills" class="flex flex-col justify-between gap-1.5 w-[74px] shrink-0"></div>
+              <!-- Main Large Player Card -->
+              <div id="modal-card-art" class="w-[136px] h-[192px] shrink-0"></div>
+              <!-- Right Bio Pills -->
+              <div id="modal-right-pills" class="flex flex-col justify-between gap-1.5 w-[74px] shrink-0"></div>
+            </div>
+            <!-- Booster Bar -->
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <span id="modal-booster-label" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#142a2e] border border-[#10b981]/50 text-[#34d399]">Booster: None</span>
+              <span id="modal-form-pill" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#181c3a] border border-[#2a3058] text-slate-300">Form: Unwavering</span>
+            </div>
+          </div>
+
+          <!-- Col 2: Big Italic Name + Playstyle + Manager Selector -->
+          <div class="lg:col-span-4 flex flex-col justify-between gap-4 bg-[#141735]/70 border border-[#23274a] rounded-xl p-4">
+            <div class="space-y-2">
+              <h3 id="modal-name" class="text-2xl sm:text-3xl font-black italic uppercase tracking-tight leading-none text-white">JUDE BELLINGHAM</h3>
+              <p id="modal-meta" class="text-xs font-bold uppercase tracking-wider text-slate-300">CREATIVE PLAYMAKER · MADRID CHAMARTÍN</p>
+              <div id="modal-bio-pills" class="flex flex-wrap gap-1.5 pt-1 text-xs"></div>
+            </div>
+
+            <!-- Inline Manager Selector (like eFHUB) -->
+            <div class="space-y-2 pt-3 border-t border-[#23274a]">
+              <div class="flex items-center justify-between text-xs">
+                <label for="modal-manager-select" class="text-slate-400 font-semibold">Select a Manager</label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+                  <input id="modal-mgr-boost" type="checkbox" checked class="accent-[#a3e635]" />
+                  <span>Boost (+<span id="modal-mgr-boost-val">3</span>)</span>
+                </label>
+              </div>
+              <select id="modal-manager-select" class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-[#0e1026] border border-[#2c3363] text-white"></select>
+            </div>
+          </div>
+
+          <!-- Col 3: 13-Position Tactical Rating Matrix (Exact eFHUB 3-col grid) -->
+          <div class="lg:col-span-4 bg-[#141735]/80 border border-[#23274a] rounded-xl p-3 flex flex-col justify-center">
+            <div id="modal-pos-matrix" class="grid grid-cols-3 gap-1.5 text-center select-none"></div>
+          </div>
         </div>
-        <div id="modal-skills" class="flex flex-wrap gap-1.5"></div>
-      </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
-        <button id="btn-modal-compare" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Compare Player</button>
-        <button id="btn-modal-add-squad" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Put in Squad Builder</button>
+        <!-- LOWER SECTION: Left Progression Sidebar + Right 3-Column Stats + Skills/Model/Physics -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Sidebar: PROGRESSION -->
+          <div class="lg:col-span-3 bg-[#141735] border border-[#23274a] rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black italic tracking-wider text-white"><span class="text-[#a3e635]">/</span> PROGRESSION</span>
+              <span id="modal-points-left" class="text-xs font-mono font-bold text-slate-300">0 left of 68</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-prog-max" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-[#1d2247] hover:bg-[#272e5c] text-slate-200">⌃ Max</button>
+              <button id="btn-prog-auto" class="flex-1 py-1.5 rounded-lg text-xs font-black bg-[#a3e635] hover:bg-[#bef264] text-[#0b1120]">✦ Smart</button>
+              <button id="btn-prog-reset" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-rose-500/20 text-rose-400 hover:bg-rose-500/35" title="Reset Progression">↺</button>
+            </div>
+
+            <div id="modal-prog-controls" class="space-y-2.5 pt-1"></div>
+          </div>
+
+          <!-- Right Area: 3 Stat Columns + Bottom Skills / Player Model / Physics -->
+          <div class="lg:col-span-9 space-y-5">
+            <!-- 3-Column Color-Coded Stats -->
+            <div id="modal-stats-categories" class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#141735] border border-[#23274a] rounded-xl p-4"></div>
+
+            <!-- Bottom Strip: Skills | Player Model | Physics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#141735] border border-[#23274a] rounded-xl p-4">
+              <div class="space-y-2.5">
+                <div class="text-xs font-black italic tracking-wider text-white"><span class="text-[#a3e635]">/</span> SKILLS</div>
+                <div id="modal-skills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="text-xs font-black italic tracking-wider text-white"><span class="text-[#a3e635]">/</span> PLAYER MODEL</div>
+                <div id="modal-player-model" class="space-y-1.5 text-xs"></div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="text-xs font-black italic tracking-wider text-white"><span class="text-[#a3e635]">/</span> PHYSICS</div>
+                <div id="modal-physics" class="space-y-2.5 text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
     </div>
   </div>
@@ -1750,6 +1792,13 @@
       byId('player-modal').classList.remove('hidden');
     };
 
+    function getEfhubStatBoxColors(val) {
+      if (val >= 90) return { bg: '#06b6d4', text: '#042f2e', label: '#22d3ee' };
+      if (val >= 80) return { bg: '#22c55e', text: '#052e16', label: '#4ade80' };
+      if (val >= 70) return { bg: '#eab308', text: '#422006', label: '#facc15' };
+      return { bg: '#ef4444', text: '#ffffff', label: '#f87171' };
+    }
+
     function renderPlayerModal() {
       const p = getPlayer(state.modalPlayerId);
       if (!p) return;
@@ -1757,10 +1806,17 @@
       const useBoost = byId('modal-mgr-boost').checked;
       byId('modal-mgr-boost-val').textContent = mgr.boostVal;
 
+      // Populate inline Manager selector
+      const mgrSel = byId('modal-manager-select');
+      if (mgrSel) {
+        mgrSel.innerHTML = MANAGERS.map(m => `<option value="${m.id}">${m.name} (${m.prof[m.bestStyle]} ${m.bestStyle} · ${m.booster})</option>`).join('');
+        mgrSel.value = state.activeManagerId;
+      }
+
       const autoBase = getDefaultAutoProg(p);
       const costUsed = calcProgCost(state.modalProg);
       const ptsLeft = Math.max(0, TOTAL_COST_BUDGET - costUsed);
-      byId('modal-points-left').textContent = `${ptsLeft} pts left`;
+      byId('modal-points-left').textContent = `${ptsLeft} left of ${TOTAL_COST_BUDGET}`;
 
       const calcStat = k => {
         let delta = 0;
@@ -1771,73 +1827,193 @@
       const ovrShift = Math.round((costUsed - calcProgCost(autoBase)) / 10);
       const posOvr = Math.min(108, effectiveOvr(p, state.modalSelectedPos) - (useBoost ? 0 : 2) + ovrShift);
 
-      byId('modal-card-art').innerHTML = renderPlayerCardArt(p, posOvr, 'w-20 h-28');
+      // Large Hero Card
+      byId('modal-card-art').innerHTML = renderPlayerCardArt(p, posOvr, 'w-[136px] h-[192px]');
       byId('modal-name').textContent = p.name;
       byId('modal-tier-badge').textContent = p.tier;
       byId('modal-tier-badge').setAttribute('style', getTierBadgeStyle(p.tier));
-      byId('modal-meta').textContent = `${p.playstyle} · ${p.club} · ${p.nat}`;
-      byId('modal-selected-pos-ovr').textContent = `${state.modalSelectedPos}: ${posOvr} OVR`;
-      byId('modal-booster-label').textContent = `Booster: ${p.booster}`;
+      byId('modal-meta').textContent = `${p.playstyle} · ${p.club}`;
+      byId('modal-selected-pos-ovr').textContent = `${state.modalSelectedPos} ${posOvr}`;
+      byId('modal-booster-label').textContent = p.booster && p.booster !== 'None' ? `⚡ ${p.booster}` : 'Booster: None';
+      byId('modal-form-pill').textContent = `Form: ${p.form}`;
+
+      // Left & Right Bio Pill Columns around Card
+      const pillBox = (lbl, val, hi = false) => `
+        <div class="rounded-lg px-2 py-1.5 text-center border ${hi ? 'bg-[#172822] border-[#84cc16]' : 'bg-[#181c3a] border-[#262b54]'}">
+          <div class="text-[10px] text-slate-400 leading-tight">${lbl}</div>
+          <div class="text-xs font-extrabold ${hi ? 'text-[#a3e635]' : 'text-white'} truncate leading-tight mt-0.5">${val}</div>
+        </div>`;
+
+      byId('modal-left-pills').innerHTML = [
+        pillBox('Nation', p.nat || 'INT'),
+        pillBox('Club', (p.club || 'Club').split(' ')[0].slice(0, 7)),
+        pillBox('Tier', p.tier),
+        pillBox('Foot', p.foot || 'Right')
+      ].join('');
+
+      byId('modal-right-pills').innerHTML = [
+        pillBox('Height', `${p.height}cm`),
+        pillBox('Weight', `${p.weight}kg`),
+        pillBox('Age', String(p.age)),
+        pillBox('OVR', String(posOvr), true)
+      ].join('');
 
       byId('modal-bio-pills').innerHTML = [
-        `${p.height}cm / ${p.weight}kg`, `Age ${p.age}`, `${p.foot} Foot`,
-        `WF: ${p.wfUsage} / ${p.wfAcc}`, `Form: ${p.form}`
-      ].map(t => `<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${t}</span>`).join('');
+        `Weak Foot Usage: ${p.wfUsage}`,
+        `Weak Foot Acc: ${p.wfAcc}`,
+        `Jersey #${p.num || 10}`
+      ].map(t => `<span class="px-2.5 py-1 rounded-md bg-[#181c3a] border border-[#282e59] text-slate-300 font-medium">${t}</span>`).join('');
 
-      byId('modal-prog-controls').innerHTML = PROG_CATS.map(cat => `
-        <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-1">
-          <span class="text-xs truncate">${cat.label}</span>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="adjustProg('${cat.key}', -1)" class="w-5 h-5 rounded bg-[var(--secondary)] text-xs font-bold">-</button>
-            <span class="w-4 text-center font-mono text-xs font-bold">${state.modalProg[cat.key]}</span>
-            <button onclick="adjustProg('${cat.key}', 1)" class="w-5 h-5 rounded bg-[var(--secondary)] text-xs font-bold">+</button>
-          </div>
+      // 13-Position Tactical Rating Matrix (Exact 3-column eFHUB layout)
+      const posCell = (pos, extraCls = '') => {
+        const rating = Math.min(108, effectiveOvr(p, pos) - (useBoost ? 0 : 2) + ovrShift);
+        const isMain = p.pos === pos;
+        const isAlt = p.alt && p.alt.includes(pos);
+        const isSel = state.modalSelectedPos === pos;
+        const bg = isMain ? 'bg-[#0e4438]' : isAlt ? 'bg-[#11363c]' : rating >= 80 ? 'bg-[#182444]' : 'bg-[#1a1d38]';
+        const border = isSel ? 'border-[#a3e635] ring-1 ring-[#a3e635]' : isMain ? 'border-[#10b981]/70' : 'border-[#272d54]';
+        const txtCol = isMain || isAlt ? 'text-[#2dd4bf]' : rating >= 80 ? 'text-slate-200' : 'text-rose-400';
+        return `
+          <button onclick="selectHeatmapPos('${pos}')" class="${extraCls} ${bg} border ${border} rounded-lg px-2 py-1.5 flex flex-col items-center justify-center transition-colors hover:border-[#a3e635]">
+            <span class="text-[10px] font-bold text-slate-300 leading-none">${pos}</span>
+            <span class="text-sm font-black font-mono ${txtCol} leading-tight mt-0.5">${rating}</span>
+          </button>`;
+      };
+
+      byId('modal-pos-matrix').innerHTML = `
+        <div class="flex flex-col gap-1.5 justify-between">
+          ${posCell('LWF', 'flex-1')}
+          ${posCell('LMF', 'flex-1')}
+          ${posCell('LB', 'flex-1')}
         </div>
-      `).join('');
-
-      // 13-Position Pitch Heatmap
-      byId('modal-pos-heatmap').innerHTML = `
-        <rect x="4" y="4" width="172" height="202" rx="10" fill="#14532d" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-        <line x1="4" y1="105" x2="176" y2="105" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-        <circle cx="90" cy="105" r="20" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-        ${HEATMAP_POSITIONS.map(hp => {
-          const isMain = p.pos === hp.pos;
-          const isAlt = p.alt && p.alt.includes(hp.pos);
-          const isSel = state.modalSelectedPos === hp.pos;
-          const fill = isMain ? '#10b981' : isAlt ? '#65a30d' : 'rgba(15,23,42,0.58)';
-          const stroke = isSel ? '#facc15' : 'rgba(255,255,255,0.35)';
-          return `
-            <g onclick="selectHeatmapPos('${hp.pos}')" style="cursor:pointer;">
-              <rect x="${hp.x - 19}" y="${hp.y - 10}" width="38" height="20" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.2 : 1}" />
-              <text x="${hp.x}" y="${hp.y + 4}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" font-family="sans-serif">${hp.pos}</text>
-            </g>`;
-        }).join('')}
+        <div class="flex flex-col gap-1.5">
+          ${posCell('CF')}
+          ${posCell('SS')}
+          ${posCell('AMF')}
+          ${posCell('CMF')}
+          ${posCell('DMF')}
+          ${posCell('CB')}
+          ${posCell('GK')}
+        </div>
+        <div class="flex flex-col gap-1.5 justify-between">
+          ${posCell('RWF', 'flex-1')}
+          ${posCell('RMF', 'flex-1')}
+          ${posCell('RB', 'flex-1')}
+        </div>
       `;
 
-      // All 26 Stats grouped cleanly
-      byId('modal-stats-categories').innerHTML = STAT_GROUPS.map(grp => `
-        <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-          <div class="text-xs font-bold border-b border-[var(--border)] pb-1">${grp.title}</div>
+      // Left Progression Sliders (eFHUB style)
+      byId('modal-prog-controls').innerHTML = PROG_CATS.map(cat => {
+        const val = state.modalProg[cat.key];
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wide text-slate-300">${cat.label}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustProg('${cat.key}', -1)" class="w-5 h-5 rounded-full bg-[#1f244a] hover:bg-[#2c3366] text-slate-200 font-bold leading-none">−</button>
+                <span class="w-5 text-center font-mono font-bold text-white">${val}</span>
+                <button onclick="adjustProg('${cat.key}', 1)" class="w-5 h-5 rounded-full bg-[#1f244a] hover:bg-[#2c3366] text-slate-200 font-bold leading-none">+</button>
+              </div>
+            </div>
+            <input type="range" min="0" max="16" value="${val}" oninput="setProgDirect('${cat.key}', Number(this.value))" class="w-full h-1.5 rounded-lg accent-[#a3e635] cursor-pointer" />
+          </div>`;
+      }).join('');
+
+      // 3-Column Color-Coded Stats (Attacking | Defending+GK | Athleticism)
+      const colDefs = [
+        {
+          title: 'ATTACKING',
+          stats: [
+            ['oa', 'Attacking Awareness'], ['bc', 'Ball Control'], ['dr', 'Dribbling'], ['tp', 'Tight Possession'],
+            ['lp', 'Low Pass'], ['loft', 'Lofted Pass'], ['fin', 'Finishing'], ['head', 'Heading'],
+            ['sp', 'Set Piece Taking'], ['curl', 'Curl']
+          ]
+        },
+        {
+          title: 'DEFENDING',
+          stats: [
+            ['da', 'Defensive Awareness'], ['de', 'Defensive Engagement'], ['tac', 'Tackling'], ['agg', 'Aggression'],
+            ['gka', 'GK Awareness'], ['gkc', 'GK Catching'], ['gkp', 'GK Parrying'], ['gkr', 'GK Reflexes'], ['gkrch', 'GK Reach']
+          ]
+        },
+        {
+          title: 'ATHLETICISM',
+          stats: [
+            ['spd', 'Speed'], ['acc', 'Acceleration'], ['kp', 'Kicking Power'],
+            ['jmp', 'Jumping'], ['phys', 'Physical Contact'], ['bal', 'Balance'], ['sta', 'Stamina']
+          ]
+        }
+      ];
+
+      byId('modal-stats-categories').innerHTML = colDefs.map(col => `
+        <div class="space-y-2">
+          <div class="text-xs font-black italic tracking-wider text-white pb-1 border-b border-[#23274a]">
+            <span class="text-[#a3e635]">/</span> ${col.title}
+          </div>
           <div class="space-y-1.5">
-            ${grp.stats.map(([k, label]) => {
+            ${col.stats.map(([k, label]) => {
               const val = calcStat(k);
+              const c = getEfhubStatBoxColors(val);
+              const boosted = useBoost && val >= 80 && ['spd','acc','phys','bal','sta','jmp'].includes(k);
               return `
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="w-36 truncate text-[var(--muted-foreground)]">${label}</span>
-                  <div class="flex-1 h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
-                    <div class="h-full rounded-full" style="width:${val}%; background:${getStatColor(val)};"></div>
+                <div class="flex items-center justify-between gap-2 text-xs py-0.5">
+                  <span class="font-semibold truncate" style="color:${c.label};">${label}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${boosted ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold font-mono bg-[#10b981] text-[#022c22]">+${mgr.boostVal}</span>` : ''}
+                    <span class="w-7 h-6 rounded flex items-center justify-center font-mono font-extrabold text-xs" style="background:${c.bg}; color:${c.text};">${val}</span>
                   </div>
-                  <strong class="w-7 text-right font-mono" style="color:${getStatColor(val)}">${val}</strong>
                 </div>`;
             }).join('')}
           </div>
         </div>
       `).join('');
 
-      byId('modal-skills').innerHTML = p.skills.map(sk => `<span class="px-2 py-1 rounded-md text-xs bg-[var(--content)] border border-[var(--border)]">${sk}</span>`).join('');
+      // Skills
+      byId('modal-skills').innerHTML = p.skills.map(sk => `
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1b2042] border border-[#2c3363] text-slate-200">${sk}</span>
+      `).join('');
+
+      // Player Model & Physics (derived realistically from height & weight)
+      const h = p.height || 180;
+      const w = p.weight || 75;
+      const armLen = clamp(Math.round((h - 160) / 3.2), 4, 14);
+      const shoulderW = clamp(Math.round((w - 58) / 3.0), 4, 14);
+      const legLen = clamp(Math.round((h - 158) / 3.1), 4, 14);
+      const legCov = (h * 0.985 + legLen * 0.4).toFixed(1);
+      const armCov = (h * 0.935 + armLen * 0.4).toFixed(1);
+
+      const modelRow = (lbl, v) => `
+        <div class="flex items-center justify-between py-0.5">
+          <span class="font-semibold text-[#4ade80]">${lbl}</span>
+          <span class="w-7 h-6 rounded flex items-center justify-center font-mono font-extrabold bg-[#22c55e] text-[#052e16]">${v}</span>
+        </div>`;
+
+      byId('modal-player-model').innerHTML = modelRow('Arm Length', armLen) + modelRow('Shoulder Width', shoulderW) + modelRow('Leg Length', legLen);
+
+      const physBar = (lbl, val, pct) => `
+        <div class="space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span class="text-slate-300">${lbl}</span>
+            <span class="font-mono font-bold text-white">${val}</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-[#1e2448] overflow-hidden">
+            <div class="h-full rounded-full bg-[#22c55e]" style="width:${pct}%;"></div>
+          </div>
+        </div>`;
+
+      byId('modal-physics').innerHTML = physBar('Leg Coverage', legCov, clamp((Number(legCov) - 140) * 1.6, 25, 96)) + physBar('Arm Coverage', armCov, clamp((Number(armCov) - 135) * 1.6, 25, 96));
     }
 
     window.selectHeatmapPos = pos => { state.modalSelectedPos = pos; renderPlayerModal(); };
+    window.setProgDirect = (key, val) => {
+      const trial = { ...state.modalProg, [key]: val };
+      if (calcProgCost(trial) <= TOTAL_COST_BUDGET || val < state.modalProg[key]) {
+        state.modalProg = trial;
+        renderPlayerModal();
+      } else {
+        renderPlayerModal();
+      }
+    };
     window.adjustProg = (key, delta) => {
       const next = state.modalProg[key] + delta;
       if (next < 0 || next > 16) return;
@@ -2040,9 +2216,19 @@
 
     // Modals
     byId('btn-close-modal').addEventListener('click', () => byId('player-modal').classList.add('hidden'));
+    byId('player-modal').addEventListener('click', e => { if (e.target === byId('player-modal')) byId('player-modal').classList.add('hidden'); });
     byId('btn-close-picker').addEventListener('click', () => byId('picker-modal').classList.add('hidden'));
     byId('picker-search').addEventListener('input', renderSlotPickerList);
     byId('modal-mgr-boost').addEventListener('change', renderPlayerModal);
+    byId('modal-manager-select').addEventListener('change', e => {
+      state.activeManagerId = e.target.value;
+      const mgr = getManager();
+      state.playstyle = mgr.bestStyle;
+      byId('scan-playstyle').value = mgr.bestStyle;
+      renderAll();
+      renderPlayerModal();
+    });
+    byId('btn-prog-max').addEventListener('click', () => { state.modalProg = getDefaultAutoProg(getPlayer(state.modalPlayerId)); byId('modal-mgr-boost').checked = true; renderPlayerModal(); });
     byId('btn-prog-auto').addEventListener('click', () => { state.modalProg = getDefaultAutoProg(getPlayer(state.modalPlayerId)); renderPlayerModal(); });
     byId('btn-prog-reset').addEventListener('click', () => { state.modalProg = { sho:0,pas:0,dri:0,dex:0,lbs:0,aer:0,def:0,gk1:0,gk2:0,gk3:0 }; renderPlayerModal(); });
 
