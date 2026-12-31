@@ -192,8 +192,40 @@
           </div>
         </div>
 
-        <!-- RIGHT: BEST COACH + BEST PLAYERS + AUDIT -->
+        <!-- RIGHT: RECOMMENDED TCHKILA PITCH + BEST COACH + BEST PLAYERS -->
         <div class="lg:col-span-7 space-y-4">
+          <!-- RECOMMENDED LINEUP PITCH ("Tchkila to Play") -->
+          <div class="bg-[var(--card)] border border-[var(--primary)]/50 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Your Best Lineup to Play (Tchkila)</h3>
+                <p id="rec-pitch-subtitle" class="text-xs text-[var(--muted-foreground)]">Best formation, positions &amp; coach automatically built from your squad.</p>
+              </div>
+              <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)] text-xs">
+                <button id="btn-pitch-mode-own" class="px-2.5 py-1 rounded-md font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">Your Best XI</button>
+                <button id="btn-pitch-mode-upgraded" class="px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-white transition-colors">Upgraded Dream XI</button>
+              </div>
+            </div>
+
+            <!-- 2D Tactical Pitch -->
+            <div class="pitch-surface w-full h-[460px] sm:h-[520px] rounded-xl border border-[var(--border)] select-none">
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 140" preserveAspectRatio="none">
+                <rect x="3" y="3" width="94" height="134" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+                <line x1="3" y1="70" x2="97" y2="70" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+                <circle cx="50" cy="70" r="11" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+                <circle cx="50" cy="70" r="0.8" fill="rgba(255,255,255,0.5)" />
+                <rect x="24" y="3" width="52" height="19" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+                <rect x="36" y="3" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+                <rect x="24" y="118" width="52" height="19" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+                <rect x="36" y="130" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
+              </svg>
+              <div id="rec-pitch-nodes" class="absolute inset-0"></div>
+            </div>
+
+            <!-- Tactical Instructions Strip -->
+            <div id="rec-pitch-tactics" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+          </div>
+
           <!-- Squad Health & Weaknesses -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1965,13 +1997,123 @@
     }
 
     /* =========================================================================
+       RECOMMENDED TCHKILA (BEST LINEUP TO PLAY) 2D PITCH ENGINE
+       ========================================================================= */
+    state.pitchMode = 'own'; // 'own' = best formation & positions for YOUR 11 players; 'upgraded' = with Top 5 recommended players
+
+    function optimizeFormationForPlayers(ids) {
+      const players = ids.map(getPlayer).filter(Boolean);
+      let best = null;
+
+      Object.entries(FORMATIONS).forEach(([fKey, slots]) => {
+        const remaining = [...players];
+        const assigned = new Array(slots.length).fill(null);
+        // Assign most constrained positions first (GK, then exact pos matches, then highest effectiveOvr)
+        const order = slots.map((s, idx) => ({ s, idx })).sort((a, b) => (a.s.role === 'GK' ? -1 : b.s.role === 'GK' ? 1 : 0));
+        let scoreSum = 0;
+
+        order.forEach(({ s, idx }) => {
+          let bestIdx = 0, bestVal = -999;
+          remaining.forEach((p, rIdx) => {
+            const val = effectiveOvr(p, s.role) + (p.pos === s.role ? 3 : 0);
+            if (val > bestVal) { bestVal = val; bestIdx = rIdx; }
+          });
+          const picked = remaining.splice(bestIdx, 1)[0];
+          assigned[idx] = picked;
+          scoreSum += effectiveOvr(picked, s.role);
+        });
+
+        const ts = Math.round(scoreSum * 2.86 + 60);
+        if (!best || scoreSum > best.scoreSum) {
+          best = { formation: fKey, slots, assigned, ts, scoreSum };
+        }
+      });
+      return best;
+    }
+
+    function renderRecommendedPitch() {
+      const isUpgraded = state.pitchMode === 'upgraded';
+      const upgradedSet = new Set();
+      let ids = [...state.squadIds];
+
+      if (isUpgraded && state.lastScanRecommendations.length) {
+        state.lastScanRecommendations.forEach(r => {
+          ids[r.slotIdx] = r.candidate.id;
+          upgradedSet.add(r.candidate.id);
+        });
+      }
+
+      const plan = optimizeFormationForPlayers(ids);
+      if (!plan) return;
+      const mgr = getManager();
+
+      byId('rec-pitch-subtitle').textContent = isUpgraded
+        ? `Upgraded Dream XI · ${plan.formation} · ${plan.ts} TS (+${upgradedSet.size} recommended upgrades)`
+        : `Optimized from your exact 11 players · Best Formation: ${plan.formation} · ${plan.ts} TS`;
+
+      byId('rec-pitch-nodes').innerHTML = plan.slots.map((slot, idx) => {
+        const p = plan.assigned[idx];
+        if (!p) return '';
+        const ovr = effectiveOvr(p, slot.role);
+        const isNew = upgradedSet.has(p.id);
+        return `
+          <div class="pitch-node absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer" style="left:${slot.x}%; top:${slot.y}%;" onclick="openPlayerModal('${p.id}')">
+            <div class="relative">
+              ${isNew ? '<span class="absolute -top-2 -right-2 z-20 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#a3e635] text-[#052e16] shadow">NEW</span>' : ''}
+              ${renderPlayerCardArt(p, ovr, 'w-14 h-20 sm:w-[66px] sm:h-[92px]')}
+              <div class="mt-0.5 text-center">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-black/75 text-white">${slot.role} · ${ovr}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Game Plan Instructions
+      const cfPlayer = plan.assigned.find((p, i) => plan.slots[i].role === 'CF');
+      const dmfPlayer = plan.assigned.find((p, i) => plan.slots[i].role === 'DMF');
+      const fbPlayer = plan.assigned.find((p, i) => ['LB','RB'].includes(plan.slots[i].role));
+      const tipText = dmfPlayer
+        ? `Deep Line / Anchoring on ${dmfPlayer.name.split(' ').pop()}`
+        : fbPlayer ? `Defensive on ${fbPlayer.name.split(' ').pop()}` : 'Keep compact midfield line';
+
+      byId('rec-pitch-tactics').innerHTML = `
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">Best Formation</div>
+          <div class="font-extrabold text-sm text-[var(--primary)]">${plan.formation} <span class="text-xs font-mono text-white">(${plan.ts} TS)</span></div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">Coach &amp; Playstyle</div>
+          <div class="font-bold text-white truncate">${mgr.name} · ${state.playstyle}</div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+          <div class="text-[11px] text-[var(--muted-foreground)]">Individual Instruction</div>
+          <div class="font-bold text-[#a3e635] truncate">${cfPlayer ? `Counter Target: ${cfPlayer.name.split(' ').pop()} · ` : ''}${tipText}</div>
+        </div>
+      `;
+
+      // Update toggle styles
+      const bOwn = byId('btn-pitch-mode-own'), bUp = byId('btn-pitch-mode-upgraded');
+      if (isUpgraded) {
+        bUp.className = 'px-2.5 py-1 rounded-md font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        bOwn.className = 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-white transition-colors';
+      } else {
+        bOwn.className = 'px-2.5 py-1 rounded-md font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        bUp.className = 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] hover:text-white transition-colors';
+      }
+    }
+
+    /* =========================================================================
        FOCUSED EVENT WIRING
        ========================================================================= */
     function renderAll() {
       renderHeader();
       renderScannerXI();
       analyzeTeamAndRecommend();
+      renderRecommendedPitch();
     }
+
+    byId('btn-pitch-mode-own').addEventListener('click', () => { state.pitchMode = 'own'; renderRecommendedPitch(); });
+    byId('btn-pitch-mode-upgraded').addEventListener('click', () => { state.pitchMode = 'upgraded'; renderRecommendedPitch(); });
 
     // Screenshot upload
     const dz = byId('drop-zone'), fi = byId('screenshot-input');
@@ -1992,8 +2134,8 @@
     // Scanner controls
     byId('scan-formation').addEventListener('change', e => { state.formation = e.target.value; remapSquadToFormation(state.formation); renderAll(); });
     byId('scan-playstyle').addEventListener('change', e => { state.playstyle = e.target.value; renderAll(); });
-    byId('scan-budget').addEventListener('change', e => { state.budget = e.target.value; analyzeTeamAndRecommend(); });
-    byId('btn-run-analysis').addEventListener('click', () => { byId('scan-status-badge').textContent = 'Analyzed'; analyzeTeamAndRecommend(); });
+    byId('scan-budget').addEventListener('change', e => { state.budget = e.target.value; analyzeTeamAndRecommend(); renderRecommendedPitch(); });
+    byId('btn-run-analysis').addEventListener('click', () => { byId('scan-status-badge').textContent = 'Analyzed'; analyzeTeamAndRecommend(); renderRecommendedPitch(); });
     byId('btn-apply-all-recs').addEventListener('click', () => { state.lastScanRecommendations.forEach(r => { state.squadIds[r.slotIdx] = r.candidate.id; }); renderAll(); });
 
     // Modals
