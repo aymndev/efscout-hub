@@ -171,6 +171,18 @@
               </div>
             </div>
 
+            <!-- Free AI Vision Key (Recognizes Player Faces Without Printed Names) -->
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold text-white">AI Vision Reader <span class="text-[var(--primary)]">(Free · Reads Player Faces)</span></span>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline font-semibold">Get Free Key ↗</a>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="gemini-api-key" type="password" placeholder="Paste free Google AI Studio key (saved in your browser)..." class="flex-1 px-2.5 py-1.5 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+                <button id="btn-save-gemini-key" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">Save</button>
+              </div>
+            </div>
+
             <div class="flex flex-wrap gap-2">
               <button id="btn-run-analysis" class="flex-1 px-4 py-2.5 rounded-lg text-xs font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
                 ⚡ Make Best Squad From Screen
@@ -184,12 +196,16 @@
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold">2. Your Starting XI</h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Tap any position to pick who is currently in your team.</p>
+                <h3 class="text-sm font-bold">2. Players Detected From Your Screen</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Tap any position to adjust who is in your team.</p>
               </div>
               <span id="scan-status-badge" class="px-2 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Ready</span>
             </div>
             <div id="scanner-xi-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div id="scanner-bench-wrap" class="hidden pt-2 border-t border-[var(--border)] space-y-1.5">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Bench / Subs Detected From Your Screen</div>
+              <div id="scanner-bench-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+            </div>
           </div>
         </div>
 
@@ -1286,7 +1302,98 @@
     /* =========================================================================
        SCREENSHOT HANDLER & SAMPLE GENERATOR
        ========================================================================= */
+    const GEMINI_KEY_STORAGE = 'efscout_gemini_key_v1';
+    state.uploadedImgSrc = null;
+    state.screenPoolIds = [];
+
+    function findOrCreateDetectedPlayer(det, idx) {
+      const rawName = (det.name || '').trim();
+      const pos = (det.pos || 'CF').toUpperCase();
+      const ovr = clamp(Number(det.ovr) || 96, 70, 108);
+      if (rawName) {
+        const lower = rawName.toLowerCase();
+        const parts = lower.replace(/[^a-z\u00c0-\u024f\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+        const last = parts[parts.length - 1] || lower;
+        // Try exact/surname match in our 33,148-player database (preferring highest OVR + matching position)
+        const hits = PLAYERS.filter(p => {
+          const pn = p.name.toLowerCase();
+          return pn === lower || pn.includes(last);
+        }).sort((a, b) => ((b.pos === pos ? 15 : 0) + b.maxOvr) - ((a.pos === pos ? 15 : 0) + a.maxOvr));
+        if (hits[0]) return hits[0];
+      }
+      // If not found, create a clean dynamic player entry so their exact screenshot player appears on the pitch!
+      const newP = expandPlayer([
+        'vis_' + Date.now() + '_' + idx,
+        rawName || `${pos} Player`,
+        det.club || 'Your Squad',
+        det.nat || 'INT',
+        POS_LIST.includes(pos) ? pos : 'CF',
+        [],
+        ovr >= 101 ? 'Epic' : ovr >= 98 ? 'POTW' : 'Highlight',
+        true,
+        det.playstyle || 'Goal Poacher',
+        ovr,
+        180, 75, 25, 'Right', 10, 'None',
+        { oa: 85, fin: 84, pass: 84, drib: 86, spd: 88, acc: 88, phys: 80, def: pos==='CB'||pos==='DMF'?90:65, sta: 88, gk: pos==='GK'?93:40 },
+        ['One-Touch Pass', 'Fighting Spirit']
+      ]);
+      PLAYERS.unshift(newP);
+      PLAYER_MAP.set(newP.id, newP);
+      return newP;
+    }
+
+    async function analyzeScreenshotWithGemini(imgSrc, apiKey) {
+      const m = imgSrc.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!m) throw new Error('Invalid image format');
+      const mimeType = m[1], base64Data = m[2];
+      const prompt = `You are an expert eFootball Mobile / PES analyst. Look closely at this eFootball Game Plan screenshot (both the 11 players on the pitch AND any substitute/bench players on the left side).
+Identify EVERY player visible by their face, card design, nationality/club badge, position, and OVR rating.
+Return ONLY valid JSON with this exact schema:
+{
+  "formation": "4-2-1-3",
+  "playstyle": "Quick Counter",
+  "starters": [{"name": "Player Name", "pos": "CF", "ovr": 103}],
+  "bench": [{"name": "Player Name", "pos": "LWF", "ovr": 101}]
+}
+Use standard eFootball positions (GK, CB, LB, RB, DMF, CMF, LMF, RMF, AMF, LWF, RWF, SS, CF) and one of these playstyles: Quick Counter, Long Ball Counter, Possession Game, Out Wide, Long Ball.`;
+
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`Gemini API ${resp.status}: ${errTxt.slice(0, 120)}`);
+      }
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText.replace(/```json|```/g, '').trim());
+    }
+
+    function renderDetectedBench(benchIds) {
+      const wrap = byId('scanner-bench-wrap');
+      const list = byId('scanner-bench-list');
+      if (!wrap || !list) return;
+      if (!benchIds || !benchIds.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      list.innerHTML = benchIds.map(id => {
+        const p = getPlayer(id);
+        if (!p) return '';
+        return `<button onclick="openPlayerModal('${p.id}')" class="px-2 py-1 rounded-md bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold">${p.pos} ${p.name} <span class="font-mono text-[var(--primary)]">${p.maxOvr}</span></button>`;
+      }).join('');
+    }
+
     async function handleScreenshotImage(imgSrc, isSample = false) {
+      state.uploadedImgSrc = imgSrc;
       byId('screenshot-preview').src = imgSrc;
       byId('screenshot-preview').classList.remove('hidden');
       byId('upload-placeholder').classList.add('hidden');
@@ -1300,14 +1407,86 @@
           state.formation = '4-2-1-3';
           byId('scan-formation').value = '4-2-1-3';
           state.squadIds = ['p10','p33','p26','p19','p40','p52','p66','p78','p82','p102','p88'];
+          state.screenPoolIds = [...state.squadIds];
+          renderDetectedBench([]);
           byId('scan-status-badge').textContent = 'Sample Scanned (11/11)';
           renderAll();
         }, 650);
         return;
       }
 
+      const apiKey = (byId('gemini-api-key')?.value || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+
+      // PATH A: REAL AI VISION (RECOGNIZES EVERY PLAYER FACE + BENCH FROM SCREENSHOT!)
+      if (apiKey) {
+        try {
+          byId('scan-step-label').textContent = 'AI Vision recognizing every player face & bench from your screen...';
+          const parsed = await analyzeScreenshotWithGemini(imgSrc, apiKey);
+
+          if (parsed.formation && FORMATIONS[parsed.formation]) {
+            state.formation = parsed.formation;
+            byId('scan-formation').value = state.formation;
+          }
+          if (parsed.playstyle) {
+            state.playstyle = parsed.playstyle;
+            byId('scan-playstyle').value = state.playstyle;
+          }
+
+          const allDetected = [...(parsed.starters || []), ...(parsed.bench || [])];
+          const resolved = [];
+          const seen = new Set();
+          allDetected.forEach((det, idx) => {
+            const p = findOrCreateDetectedPlayer(det, idx);
+            if (p && !seen.has(p.id)) { seen.add(p.id); resolved.push(p.id); }
+          });
+
+          if (resolved.length >= 11) {
+            state.screenPoolIds = resolved;
+            // Pick the BEST 11 & BEST FORMATION strictly from the players in their screenshot!
+            const bestPlan = optimizeFormationForPlayers(resolved);
+            if (bestPlan) {
+              state.formation = bestPlan.formation;
+              byId('scan-formation').value = bestPlan.formation;
+              state.squadIds = bestPlan.assigned.map(p => p.id);
+              const starterSet = new Set(state.squadIds);
+              renderDetectedBench(resolved.filter(id => !starterSet.has(id)));
+            }
+          } else if (resolved.length > 0) {
+            state.screenPoolIds = resolved;
+            remapSquadToFormation(state.formation);
+            resolved.forEach((pid, i) => { if (i < state.squadIds.length) state.squadIds[i] = pid; });
+            renderDetectedBench([]);
+          }
+
+          // Auto-pick best coach for this exact screen squad
+          const bestCoach = [...MANAGERS].sort((a, b) => ((b.prof[state.playstyle] || 70) * 1.4 + b.boostVal * 4 + (b.formation === state.formation ? 8 : 0)) - ((a.prof[state.playstyle] || 70) * 1.4 + a.boostVal * 4 + (a.formation === state.formation ? 8 : 0)))[0];
+          if (bestCoach) state.activeManagerId = bestCoach.id;
+
+          state.pitchMode = 'own';
+          byId('scan-overlay').classList.add('hidden');
+          byId('scan-status-badge').textContent = `AI Vision: ${resolved.length} players read ✓`;
+          renderAll();
+
+          const banner = byId('rec-screen-banner');
+          if (banner) {
+            const mgr = getManager();
+            banner.textContent = `✓ AI Vision read ${resolved.length} players from your screen → Best XI (${state.formation}) + Best Coach (${mgr.name}) built!`;
+            banner.classList.remove('hidden');
+          }
+          return;
+        } catch (err) {
+          console.error('Gemini Vision error:', err);
+          const banner = byId('rec-screen-banner');
+          if (banner) {
+            banner.textContent = `AI Vision note: ${err.message}. Falling back to OCR.`;
+            banner.classList.remove('hidden');
+          }
+        }
+      }
+
+      // PATH B: FREE TESSERACT OCR FALLBACK (NO API KEY NEEDED)
       try {
-        byId('scan-step-label').textContent = 'OCR reading formation, playstyle & players from your screen...';
+        byId('scan-step-label').textContent = 'OCR reading formation, playstyle & visible text...';
         let ocrText = '';
         if (window.Tesseract) {
           const res = await Tesseract.recognize(imgSrc, 'eng', {
@@ -1321,15 +1500,11 @@
         }
 
         const lower = ocrText.toLowerCase();
-
-        // 1. Detect Formation from screenshot text (e.g. 4-1-2-3, 4-2-1-3, 4-3-3, etc.)
         const formMatch = ocrText.match(/\b(4-2-1-3|4-3-3|4-1-2-3|4-3-1-2|4-4-2|3-2-3-2)\b/);
         if (formMatch && FORMATIONS[formMatch[1]]) {
           state.formation = formMatch[1];
           byId('scan-formation').value = state.formation;
         }
-
-        // 2. Detect Team Playstyle from screenshot text
         const styles = ['Quick Counter', 'Long Ball Counter', 'Possession Game', 'Out Wide', 'Long Ball'];
         const foundStyle = styles.find(st => lower.includes(st.toLowerCase()));
         if (foundStyle) {
@@ -1337,22 +1512,17 @@
           byId('scan-playstyle').value = foundStyle;
         }
 
-        // 3. Match player surnames/names visible in the screenshot against top database players
         const cleanTokens = lower.replace(/[^a-z\u00c0-\u024f\s]/g, ' ').split(/\s+/).filter(t => t.length >= 4);
         const tokenSet = new Set(cleanTokens);
         const matchedPlayers = [];
         const seenIds = new Set();
-
-        // Search prioritized top 600 players first for accurate matches
-        const searchPool = PLAYERS.slice(0, 600);
-        for (const p of searchPool) {
+        for (const p of PLAYERS.slice(0, 600)) {
           if (seenIds.has(p.id)) continue;
           const parts = p.name.toLowerCase().replace(/[^a-z\u00c0-\u024f\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4);
           const last = parts[parts.length - 1];
           if (last && tokenSet.has(last)) {
-            matchedPlayers.push(p);
-            seenIds.add(p.id);
-            if (matchedPlayers.length >= 11) break;
+            matchedPlayers.push(p); seenIds.add(p.id);
+            if (matchedPlayers.length >= 18) break;
           }
         }
 
@@ -1360,28 +1530,31 @@
         if (matchedPlayers.length > 0) {
           const slots = FORMATIONS[state.formation];
           const usedSlots = new Set();
-          matchedPlayers.forEach(mp => {
+          matchedPlayers.slice(0, 11).forEach(mp => {
             let bestSlot = -1, bestScore = -999;
             slots.forEach((s, idx) => {
               if (usedSlots.has(idx)) return;
               const sc = effectiveOvr(mp, s.role) + (mp.pos === s.role ? 8 : 0);
               if (sc > bestScore) { bestScore = sc; bestSlot = idx; }
             });
-            if (bestSlot !== -1) {
-              usedSlots.add(bestSlot);
-              state.squadIds[bestSlot] = mp.id;
-            }
+            if (bestSlot !== -1) { usedSlots.add(bestSlot); state.squadIds[bestSlot] = mp.id; }
           });
         }
 
         byId('scan-overlay').classList.add('hidden');
-        byId('scan-status-badge').textContent = `OCR: ${state.formation} · ${matchedPlayers.length} matched`;
+        byId('scan-status-badge').textContent = matchedPlayers.length ? `OCR: ${state.formation} · ${matchedPlayers.length} matched` : `OCR: ${state.formation} · Add Free AI Key for faces`;
         renderAll();
+
+        const banner = byId('rec-screen-banner');
+        if (banner && matchedPlayers.length < 4) {
+          banner.textContent = `Detected ${state.formation} (${state.playstyle}). Because eFootball pitch cards show player faces without printed names, paste a free Google AI Studio key on the left (10s, free) so AI Vision recognizes every player face from your screen!`;
+          banner.classList.remove('hidden');
+        }
       } catch (err) {
         console.error('OCR scan error:', err);
         byId('scan-overlay').classList.add('hidden');
         remapSquadToFormation(state.formation);
-        byId('scan-status-badge').textContent = 'Scanned (Tap slots to adjust)';
+        byId('scan-status-badge').textContent = 'Tap slots to adjust';
         renderAll();
       }
     }
@@ -2295,21 +2468,52 @@
     });
     byId('btn-sample-screenshot').addEventListener('click', () => handleScreenshotImage(generateSampleSquadScreenshot(), true));
 
+    // Restore saved free Gemini Vision key
+    const savedGKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+    if (savedGKey && byId('gemini-api-key')) byId('gemini-api-key').value = savedGKey;
+
+    byId('btn-save-gemini-key').addEventListener('click', () => {
+      const k = (byId('gemini-api-key').value || '').trim();
+      if (k) {
+        localStorage.setItem(GEMINI_KEY_STORAGE, k);
+        byId('btn-save-gemini-key').textContent = 'Saved ✓';
+        setTimeout(() => { byId('btn-save-gemini-key').textContent = 'Save'; }, 1500);
+        if (state.uploadedImgSrc) handleScreenshotImage(state.uploadedImgSrc, false);
+      } else {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+        byId('btn-save-gemini-key').textContent = 'Cleared';
+        setTimeout(() => { byId('btn-save-gemini-key').textContent = 'Save'; }, 1500);
+      }
+    });
+
     // Scanner controls
     byId('scan-formation').addEventListener('change', e => { state.formation = e.target.value; remapSquadToFormation(state.formation); renderAll(); });
     byId('scan-playstyle').addEventListener('change', e => { state.playstyle = e.target.value; renderAll(); });
     byId('scan-budget').addEventListener('change', e => { state.budget = e.target.value; analyzeTeamAndRecommend(); renderRecommendedPitch(); });
-    byId('btn-run-analysis').addEventListener('click', () => {
-      // 1. Optimize best formation & strongest player placement from the user's screen squad
-      const plan = optimizeFormationForPlayers(state.squadIds);
+    byId('btn-run-analysis').addEventListener('click', async () => {
+      const apiKey = (byId('gemini-api-key')?.value || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (state.uploadedImgSrc && apiKey) {
+        await handleScreenshotImage(state.uploadedImgSrc, false);
+        const card = byId('rec-pitch-card');
+        if (card) {
+          card.classList.add('ring-2', 'ring-[#a3e635]');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          setTimeout(() => card.classList.remove('ring-2', 'ring-[#a3e635]'), 1600);
+        }
+        return;
+      }
+
+      // Optimize best formation & strongest 11 from all players in screen (starters + bench)
+      const poolIds = state.screenPoolIds.length >= 11 ? state.screenPoolIds : state.squadIds;
+      const plan = optimizeFormationForPlayers(poolIds);
       if (plan) {
         state.formation = plan.formation;
         byId('scan-formation').value = plan.formation;
         state.squadIds = plan.assigned.map(p => p.id);
+        const starterSet = new Set(state.squadIds);
+        renderDetectedBench(poolIds.filter(id => !starterSet.has(id)));
       }
 
-      // 2. Pick and auto-apply the #1 Best Coach for this squad
-      const currentPlayers = state.squadIds.map(getPlayer).filter(Boolean);
       const bestCoach = [...MANAGERS].sort((a, b) => {
         const sA = (a.prof[state.playstyle] || 70) * 1.4 + a.boostVal * 4 + (a.formation === state.formation ? 8 : 0);
         const sB = (b.prof[state.playstyle] || 70) * 1.4 + b.boostVal * 4 + (b.formation === state.formation ? 8 : 0);
@@ -2317,7 +2521,6 @@
       })[0];
       if (bestCoach) state.activeManagerId = bestCoach.id;
 
-      // 3. Switch pitch to Your Best XI (made from screen), render & highlight
       state.pitchMode = 'own';
       byId('scan-status-badge').textContent = 'Best Squad Built ✓';
       renderAll();
