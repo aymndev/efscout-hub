@@ -66,74 +66,74 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div id="app" class="min-w-0 max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
-    <!-- ==================== HEADER & NAVIGATION ==================== -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-extrabold text-sm shrink-0 tracking-tight">
-            eF
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">eFScout Hub</h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">
-              <span id="hdr-counts">102 Players · 22 Coaches</span> · 26 Full Stats · Team Screenshot Recommender
-            </p>
-          </div>
+    <!-- ==================== FOCUSED HEADER ==================== -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-extrabold text-sm shrink-0 tracking-tight">
+          eF
         </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <div class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center gap-1.5">
-            <span class="text-[var(--muted-foreground)]">Coach:</span>
-            <strong id="header-manager-name" class="font-semibold">Xabi Alonso (88 QC)</strong>
-          </div>
-          <div class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center gap-1.5">
-            <span class="text-[var(--muted-foreground)]">Strength:</span>
-            <strong id="header-team-strength" class="font-mono tabular-nums text-[var(--primary)]">3052</strong>
-          </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">eFScout AI</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            <span id="hdr-counts">33,148 Players · 22 Coaches</span> · Best Players &amp; Best Coach Picker
+          </p>
         </div>
       </div>
 
-      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[var(--border)]" role="tablist">
-        <button data-tab="scanner" id="tab-scanner" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">Team Scanner &amp; Best Picks</button>
-        <button data-tab="squad" id="tab-squad" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">Squad Builder</button>
-        <button data-tab="database" id="tab-database" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">Players (<span id="tab-players-cnt">102</span>)</button>
-        <button data-tab="managers" id="tab-managers" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">Coaches (<span id="tab-coaches-cnt">22</span>)</button>
-        <button data-tab="compare" id="tab-compare" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">Compare (26 Stats)</button>
-        <button data-tab="import" id="tab-import" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">Import Data / Images</button>
-      </nav>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)]">Coach:</span>
+          <strong id="header-manager-name" class="font-semibold">Xabi Alonso (88 QC)</strong>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)]">Strength:</span>
+          <strong id="header-team-strength" class="font-mono tabular-nums text-[var(--primary)]">3140</strong>
+        </div>
+      </div>
     </header>
 
-    <!-- ==================== TAB 1: TEAM SCANNER & BEST PICKS ==================== -->
-    <section id="panel-scanner" class="tab-panel space-y-4">
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 text-center space-y-2">
+      <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+        Upload Your Team Screenshot — Get the Best Players &amp; Best Coach
+      </h2>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl mx-auto">
+        Drop a screenshot of your eFootball Game Plan below. We analyze your formation, weakest positions, and playstyles across 33,148 players &amp; 22 coaches to pick the exact upgrades you should play.
+      </p>
+    </section>
+
+    <!-- ==================== MAIN SINGLE-SCREEN WORKSPACE ==================== -->
+    <section id="panel-scanner" class="space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Left: Upload & Detected XI -->
+
+        <!-- LEFT: SCREENSHOT UPLOAD + YOUR XI -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold">1. Screen / Upload Your Team</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Upload a screenshot of your Game Plan or load a sample squad.</p>
+                <h3 class="text-sm font-bold">1. Give Us Your Team Screenshot</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Drop your eFootball Game Plan screenshot or try a sample.</p>
               </div>
               <button id="btn-sample-screenshot" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">
-                Load Sample Screen
+                Try Sample Team
               </button>
             </div>
 
-            <div id="drop-zone" class="relative border-2 border-dashed border-[var(--border)] rounded-xl p-4 text-center cursor-pointer transition-colors hover:border-[var(--primary)] bg-[var(--content)] min-h-[200px] flex flex-col items-center justify-center gap-2 overflow-hidden">
+            <div id="drop-zone" class="relative border-2 border-dashed border-[var(--primary)]/60 rounded-xl p-4 text-center cursor-pointer transition-colors hover:border-[var(--primary)] bg-[var(--content)] min-h-[220px] flex flex-col items-center justify-center gap-2 overflow-hidden">
               <input id="screenshot-input" type="file" accept="image/*" class="hidden" />
               <div id="upload-placeholder" class="space-y-2 py-4">
-                <div class="w-11 h-11 mx-auto rounded-xl bg-[var(--secondary)] flex items-center justify-center text-[var(--primary)]">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-[var(--primary)]/15 flex items-center justify-center text-[var(--primary)]">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                   </svg>
                 </div>
-                <p class="text-sm font-semibold">Click or drop your team screenshot here</p>
-                <p class="text-xs text-[var(--muted-foreground)]">PNG, JPG, WebP from Mobile, PS5, Xbox, or PC</p>
+                <p class="text-sm font-bold text-white">Click or drop your team screenshot here</p>
+                <p class="text-xs text-[var(--muted-foreground)]">PNG, JPG, WebP from eFootball Mobile, PS5, Xbox, or PC</p>
               </div>
-              <img id="screenshot-preview" alt="Uploaded team screenshot" class="hidden w-full max-h-[250px] object-contain rounded-lg" />
-              <div id="scan-overlay" class="hidden absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 text-white">
+              <img id="screenshot-preview" alt="Uploaded team screenshot" class="hidden w-full max-h-[260px] object-contain rounded-lg" />
+              <div id="scan-overlay" class="hidden absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-2 text-white">
                 <div class="scan-beam absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-emerald-400/50 to-transparent pointer-events-none"></div>
-                <span class="text-sm font-bold">Scanning Formation &amp; Player Cards...</span>
+                <span class="text-sm font-bold">Scanning Your Team &amp; Picking Best Upgrades...</span>
                 <span id="scan-step-label" class="text-xs opacity-85">Detecting 11 pitch slots</span>
               </div>
             </div>
@@ -171,10 +171,10 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button id="btn-run-analysis" class="flex-1 px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
-                Analyze Team &amp; Pick Best Players
+              <button id="btn-run-analysis" class="flex-1 px-4 py-2.5 rounded-lg text-xs font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                Find Best Players &amp; Best Coach
               </button>
-              <button id="btn-apply-all-recs" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">
+              <button id="btn-apply-all-recs" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">
                 Auto-Apply All
               </button>
             </div>
@@ -183,8 +183,8 @@
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold">2. Detected Starting XI</h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Tap any slot to swap who is currently in your team.</p>
+                <h3 class="text-sm font-bold">2. Your Starting XI</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Tap any position to pick who is currently in your team.</p>
               </div>
               <span id="scan-status-badge" class="px-2 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Ready</span>
             </div>
@@ -192,13 +192,14 @@
           </div>
         </div>
 
-        <!-- Right: Audit & Recommendations -->
+        <!-- RIGHT: BEST COACH + BEST PLAYERS + AUDIT -->
         <div class="lg:col-span-7 space-y-4">
+          <!-- Squad Health & Weaknesses -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold">3. Squad Audit &amp; Tactical Weaknesses</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Checks all 26 stats, playstyle balance, and manager fit.</p>
+                <h3 class="text-sm font-bold">3. Squad Audit &amp; Weak Points</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Detects your weakest slots and tactical gaps.</p>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-[var(--muted-foreground)]">Projected Gain:</span>
@@ -209,7 +210,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
                 <div class="text-xs text-[var(--muted-foreground)]">Team Strength</div>
-                <div id="audit-ts" class="text-lg font-bold font-mono tabular-nums">3052</div>
+                <div id="audit-ts" class="text-lg font-bold font-mono tabular-nums">3140</div>
               </div>
               <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
                 <div class="text-xs text-[var(--muted-foreground)]">Attack Avg</div>
@@ -231,10 +232,10 @@
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold">4. Best Coach Chosen for Your Team</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Analyzes your XI's speed, passing, crossing &amp; formation to pick the optimal booster coach.</p>
+                <h3 class="text-sm font-bold">4. Best Coach Chosen for Your Team</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Picks the #1 booster manager that fits your squad stats &amp; formation.</p>
               </div>
-              <span id="best-coach-style-tag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--primary)]">Best Tactic: Quick Counter</span>
+              <span id="best-coach-style-tag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--primary)]">Ideal Tactic: Quick Counter</span>
             </div>
             <div id="best-coach-rec"></div>
           </div>
@@ -243,273 +244,13 @@
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold">5. Best Players Chosen for Your Team</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Matched from 33,148 players + 1-click web lookup on eFHUB, eFootballDB &amp; YouTube builds.</p>
+                <h3 class="text-sm font-bold">5. Best Players Chosen for Your Team</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Top upgrades from 33,148 players + 1-click eFHUB, eFootballDB &amp; YouTube builds.</p>
               </div>
               <span id="recs-count-label" class="text-xs text-[var(--muted-foreground)]">Top 5 upgrades</span>
             </div>
             <div id="recommendations-list" class="space-y-2.5"></div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: SQUAD BUILDER ==================== -->
-    <section id="panel-squad" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <label for="builder-formation" class="text-xs text-[var(--muted-foreground)]">Formation:</label>
-              <select id="builder-formation" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-                <option value="4-2-1-3">4-2-1-3</option>
-                <option value="4-3-3">4-3-3</option>
-                <option value="4-1-2-3">4-1-2-3</option>
-                <option value="4-3-1-2">4-3-1-2</option>
-                <option value="4-4-2">4-4-2</option>
-                <option value="3-2-3-2">3-2-3-2</option>
-              </select>
-              <button id="btn-auto-best-xi" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Auto-Pick Best XI</button>
-              <button id="btn-auto-f2p-xi" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">Best F2P XI</button>
-            </div>
-            <span class="text-xs text-[var(--muted-foreground)]">Click any card to swap or inspect</span>
-          </div>
-
-          <div id="tactical-pitch" class="pitch-surface w-full h-[540px] sm:h-[600px] rounded-xl border border-[var(--border)] select-none">
-            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 140" preserveAspectRatio="none">
-              <rect x="3" y="3" width="94" height="134" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-              <line x1="3" y1="70" x2="97" y2="70" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-              <circle cx="50" cy="70" r="11" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-              <circle cx="50" cy="70" r="0.8" fill="rgba(255,255,255,0.45)" />
-              <rect x="24" y="3" width="52" height="19" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-              <rect x="36" y="3" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-              <rect x="24" y="118" width="52" height="19" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-              <rect x="36" y="130" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.6" />
-            </svg>
-            <div id="pitch-nodes" class="absolute inset-0"></div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 space-y-4">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-            <h2 class="text-sm font-bold">Squad Metrics</h2>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-                <div class="text-xs text-[var(--muted-foreground)]">Team Strength</div>
-                <div id="builder-ts" class="text-xl font-bold font-mono tabular-nums text-[var(--primary)]">3052</div>
-              </div>
-              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-                <div class="text-xs text-[var(--muted-foreground)]">Avg Rating</div>
-                <div id="builder-avg-ovr" class="text-xl font-bold font-mono tabular-nums">96.2</div>
-              </div>
-            </div>
-            <div class="space-y-2 pt-1 text-xs">
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Active Coach</span><strong id="builder-manager-label">Xabi Alonso</strong></div>
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Coach Bonus</span><strong id="builder-manager-bonus" class="text-[var(--success)]">+3 (88 QC)</strong></div>
-              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">In-Position</span><strong id="builder-in-pos">11 / 11</strong></div>
-            </div>
-          </div>
-
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">Playstyle Balance</h3>
-              <button id="btn-goto-scanner" class="text-xs font-semibold text-[var(--link)] hover:underline">Optimize in Scanner →</button>
-            </div>
-            <div id="builder-playstyle-breakdown" class="space-y-1.5 text-xs"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: PLAYER DATABASE ==================== -->
-    <section id="panel-database" class="tab-panel hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-          <input id="db-search" type="text" placeholder="Search player, club, nationality, skill..." class="lg:col-span-2 px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
-          <select id="db-pos" class="px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="ALL">All Positions (13)</option>
-            <option value="CF">CF</option><option value="SS">SS</option>
-            <option value="LWF">LWF</option><option value="RWF">RWF</option>
-            <option value="AMF">AMF</option><option value="LMF">LMF</option><option value="RMF">RMF</option>
-            <option value="CMF">CMF</option><option value="DMF">DMF</option>
-            <option value="LB">LB</option><option value="RB">RB</option>
-            <option value="CB">CB</option><option value="GK">GK</option>
-          </select>
-          <select id="db-tier" class="px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="ALL">All Card Types</option>
-            <option value="Epic">Epic</option>
-            <option value="Big Time">Big Time</option>
-            <option value="Show Time">Show Time</option>
-            <option value="POTW">POTW</option>
-            <option value="Highlight">Highlight</option>
-            <option value="Standard">Standard (GP)</option>
-          </select>
-          <select id="db-playstyle" class="px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="ALL">All Playstyles</option>
-            <option value="Goal Poacher">Goal Poacher</option>
-            <option value="Deep-Lying Forward">Deep-Lying Forward</option>
-            <option value="Prolific Winger">Prolific Winger</option>
-            <option value="Roaming Flank">Roaming Flank</option>
-            <option value="Hole Player">Hole Player</option>
-            <option value="Creative Playmaker">Creative Playmaker</option>
-            <option value="Box-to-Box">Box-to-Box</option>
-            <option value="Orchestrator">Orchestrator</option>
-            <option value="Anchor Man">Anchor Man</option>
-            <option value="Build Up">Build Up</option>
-            <option value="Destroyer">Destroyer</option>
-            <option value="Extra Frontman">Extra Frontman</option>
-            <option value="Attacking Full-back">Attacking Full-back</option>
-            <option value="Defensive Full-back">Defensive Full-back</option>
-            <option value="Defensive Goalkeeper">Defensive Goalkeeper</option>
-            <option value="Offensive Goalkeeper">Offensive Goalkeeper</option>
-          </select>
-          <select id="db-sort" class="px-2.5 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="maxOvr">Sort: Max OVR</option>
-            <option value="speed">Sort: Speed</option>
-            <option value="finishing">Sort: Finishing</option>
-            <option value="dribbling">Sort: Dribbling</option>
-            <option value="lowPass">Sort: Low Pass</option>
-            <option value="defAware">Sort: Def. Awareness</option>
-            <option value="gkReflex">Sort: GK Reflexes</option>
-          </select>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span id="db-results-count">Showing 102 players</span>
-          <span>Click any card for all 26 stats, 13-position heatmap, progression calculator &amp; custom photo</span>
-        </div>
-      </div>
-
-      <div id="db-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
-      <div id="db-pagination" class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-xs">
-        <button id="btn-db-prev" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] disabled:opacity-40">← Previous</button>
-        <span id="db-page-info" class="font-mono text-[var(--muted-foreground)]">Page 1 of 1</span>
-        <button id="btn-db-next" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] disabled:opacity-40">Next →</button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: COACHES (MANAGERS) ==================== -->
-    <section id="panel-managers" class="tab-panel hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold">Coaches &amp; Booster Managers</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">All 5 Team Playstyle proficiencies, Booster stat bonuses, and visual coach cards.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="mgr-search" type="text" placeholder="Search coach or club..." class="px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
-          <select id="mgr-style-filter" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="ALL">All Best Playstyles</option>
-            <option value="Quick Counter">Quick Counter</option>
-            <option value="Long Ball Counter">Long Ball Counter</option>
-            <option value="Possession Game">Possession Game</option>
-            <option value="Out Wide">Out Wide</option>
-            <option value="Long Ball">Long Ball</option>
-          </select>
-        </div>
-      </div>
-      <div id="managers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </section>
-
-    <!-- ==================== TAB 5: COMPARE (ALL 26 STATS) ==================== -->
-    <section id="panel-compare" class="tab-panel hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold">Head-to-Head Comparison (All 26 Attributes)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Compare any two players across radar chart, bio, all 26 stats, and skills.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="compare-select-0" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]"></select>
-            <span class="text-xs font-bold text-[var(--muted-foreground)]">VS</span>
-            <select id="compare-select-1" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-5 space-y-3">
-            <div id="compare-cards-pair" class="grid grid-cols-2 gap-3"></div>
-            <div class="flex flex-col items-center justify-center bg-[var(--content)] border border-[var(--border)] rounded-xl p-4">
-              <svg id="compare-radar" viewBox="0 0 280 260" class="w-full max-w-[290px] h-auto"></svg>
-              <div id="compare-legend" class="flex items-center gap-4 text-xs mt-2"></div>
-            </div>
-          </div>
-          <div id="compare-table-wrap" class="lg:col-span-7 space-y-1.5"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 6: IMPORT / EXPORT DATA & IMAGES ==================== -->
-    <section id="panel-import" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-          <div>
-            <h2 class="text-sm font-bold">Import Your Own Full Player &amp; Coach Database (JSON / CSV)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">
-              Load thousands of custom eFootball players, coaches, 26-stat rows, and image URLs. Imported data is merged immediately and saved locally in your browser.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-              <div class="text-xs font-bold">Upload Players File (.json or .csv)</div>
-              <input id="import-players-file" type="file" accept=".json,.csv" class="w-full text-xs" />
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-dl-player-json" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Download JSON Template</button>
-                <button id="btn-dl-player-csv" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Download CSV Template</button>
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-              <div class="text-xs font-bold">Upload Coaches File (.json)</div>
-              <input id="import-coaches-file" type="file" accept=".json" class="w-full text-xs" />
-              <button id="btn-dl-coach-json" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Download Coach Template</button>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold">Bulk Upload eFootball Mobile Card Images (.png / .jpg)</div>
-              <label class="flex items-center gap-1.5 text-xs cursor-pointer">
-                <input id="toggle-auto-portraits" type="checkbox" checked class="accent-[var(--primary)]" />
-                <span>Auto-fetch real player portraits (in browser)</span>
-              </label>
-            </div>
-            <p class="text-xs text-[var(--muted-foreground)]">Select multiple images named after players (e.g. <code>mbappe.png</code>, <code>messi.png</code>, <code>gullit.jpg</code>) — they will automatically attach to matching players.</p>
-            <input id="import-bulk-images" type="file" accept="image/*" multiple class="w-full text-xs" />
-          </div>
-
-          <div class="space-y-2">
-            <label for="import-paste-json" class="block text-xs font-bold">Or Paste Player JSON Array Directly</label>
-            <textarea id="import-paste-json" rows="5" placeholder='[{"name":"Lamine Yamal","club":"FC Barcelona","nat":"ESP","pos":"RWF","tier":"Big Time","playstyle":"Prolific Winger","maxOvr":105,"image":"https://..."}]' class="w-full p-2.5 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button id="btn-import-paste" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Import Pasted Players</button>
-              <button id="btn-reset-db" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--error)]">Reset to Built-in DB</button>
-            </div>
-          </div>
-
-          <div id="import-feedback" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)]"></div>
-        </div>
-
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-bold">Current Database Summary</h3>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-              <div class="text-xs text-[var(--muted-foreground)]">Total Players</div>
-              <div id="import-stat-players" class="text-xl font-bold font-mono">102</div>
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-              <div class="text-xs text-[var(--muted-foreground)]">Total Coaches</div>
-              <div id="import-stat-coaches" class="text-xl font-bold font-mono">22</div>
-            </div>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5 text-xs text-[var(--muted-foreground)]">
-            <div class="font-bold text-[var(--foreground)]">Supported Fields (All 26 Stats + Images)</div>
-            <p><code>name, club, nat, pos, alt, tier, f2p, playstyle, maxOvr, height, weight, age, foot, wfUsage, wfAcc, form, booster, skills, image</code></p>
-            <p>Plus any of the 26 stats: <code>oa, bc, dr, tp, lp, loft, fin, head, sp, curl, da, tac, agg, de, spd, acc, kp, jmp, phys, bal, sta, gka, gkc, gkp, gkr, gkrch</code>.</p>
-            <p>Tip: You can also click any player card in the Database and use <strong>Upload Custom Image</strong> to attach a real card photo from your device.</p>
-          </div>
-          <button id="btn-export-full-json" class="w-full py-2 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            Export Current Database (.json)
-          </button>
         </div>
       </div>
     </section>
@@ -527,7 +268,6 @@
           <span id="modal-selected-pos-ovr" class="font-mono text-[#a3e635]">AMF 99</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="btn-modal-compare" class="px-3 py-1.5 rounded-lg font-semibold bg-[#1b2042] hover:bg-[#252c58] text-slate-200 transition-colors">⇄ Compare</button>
           <button id="btn-modal-add-squad" class="px-3 py-1.5 rounded-lg font-semibold bg-[#1b2042] hover:bg-[#252c58] text-slate-200 transition-colors">+ Add To Squad</button>
           <label class="px-3 py-1.5 rounded-lg font-semibold bg-[#1b2042] hover:bg-[#252c58] text-slate-200 cursor-pointer transition-colors">
             Upload Photo
@@ -1521,8 +1261,7 @@
           if (isSample) {
             state.formation = '4-2-1-3';
             byId('scan-formation').value = '4-2-1-3';
-            byId('builder-formation').value = '4-2-1-3';
-            state.squadIds = ['p10','p33','p26','p19','p40','p52','p66','p78','p82','p102','p88'];
+                        state.squadIds = ['p10','p33','p26','p19','p40','p52','p66','p78','p82','p102','p88'];
           } else {
             remapSquadToFormation(state.formation);
           }
@@ -1591,11 +1330,7 @@
        ========================================================================= */
     function renderHeader() {
       const mgr = getManager();
-      byId('hdr-counts').textContent = `${PLAYERS.length} Players · ${MANAGERS.length} Coaches`;
-      byId('tab-players-cnt').textContent = PLAYERS.length;
-      byId('tab-coaches-cnt').textContent = MANAGERS.length;
-      byId('import-stat-players').textContent = PLAYERS.length;
-      byId('import-stat-coaches').textContent = MANAGERS.length;
+      byId('hdr-counts').textContent = `${PLAYERS.length.toLocaleString()} Players · ${MANAGERS.length} Coaches`;
       byId('header-manager-name').textContent = `${mgr.name} (${mgr.prof[mgr.bestStyle]} ${mgr.bestStyle.split(' ')[0]})`;
       byId('header-team-strength').textContent = calcTeamStrength(state.squadIds, state.formation);
     }
@@ -2230,31 +1965,13 @@
     }
 
     /* =========================================================================
-       TABS & EVENT WIRING
+       FOCUSED EVENT WIRING
        ========================================================================= */
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      byId(`panel-${tabName}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-          active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-transparent text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]'
-        }`;
-      });
-    }
-
     function renderAll() {
       renderHeader();
       renderScannerXI();
       analyzeTeamAndRecommend();
-      renderSquadBuilder();
-      renderDatabase();
-      renderManagers();
-      renderCompare();
     }
-
-    document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
     // Screenshot upload
     const dz = byId('drop-zone'), fi = byId('screenshot-input');
@@ -2272,38 +1989,12 @@
     });
     byId('btn-sample-screenshot').addEventListener('click', () => handleScreenshotImage(generateSampleSquadScreenshot(), true));
 
-    // Scanner & Builder controls
-    byId('scan-formation').addEventListener('change', e => { state.formation = e.target.value; byId('builder-formation').value = state.formation; remapSquadToFormation(state.formation); renderAll(); });
-    byId('builder-formation').addEventListener('change', e => { state.formation = e.target.value; byId('scan-formation').value = state.formation; remapSquadToFormation(state.formation); renderAll(); });
+    // Scanner controls
+    byId('scan-formation').addEventListener('change', e => { state.formation = e.target.value; remapSquadToFormation(state.formation); renderAll(); });
     byId('scan-playstyle').addEventListener('change', e => { state.playstyle = e.target.value; renderAll(); });
     byId('scan-budget').addEventListener('change', e => { state.budget = e.target.value; analyzeTeamAndRecommend(); });
     byId('btn-run-analysis').addEventListener('click', () => { byId('scan-status-badge').textContent = 'Analyzed'; analyzeTeamAndRecommend(); });
     byId('btn-apply-all-recs').addEventListener('click', () => { state.lastScanRecommendations.forEach(r => { state.squadIds[r.slotIdx] = r.candidate.id; }); renderAll(); });
-    byId('btn-auto-best-xi').addEventListener('click', () => autoBuildBestXI(false));
-    byId('btn-auto-f2p-xi').addEventListener('click', () => autoBuildBestXI(true));
-    byId('btn-goto-scanner').addEventListener('click', () => switchTab('scanner'));
-
-    // DB & Manager filters
-    let dbSearchTimer = null;
-    ['db-search','db-pos','db-tier','db-playstyle','db-sort'].forEach(id => {
-      const handler = () => {
-        state.dbPage = 1;
-        clearTimeout(dbSearchTimer);
-        dbSearchTimer = setTimeout(renderDatabase, id === 'db-search' ? 120 : 0);
-      };
-      byId(id).addEventListener('input', handler);
-      byId(id).addEventListener('change', handler);
-    });
-    byId('btn-db-prev').addEventListener('click', () => { if (state.dbPage > 1) { state.dbPage--; renderDatabase(); } });
-    byId('btn-db-next').addEventListener('click', () => { state.dbPage++; renderDatabase(); });
-    ['mgr-search','mgr-style-filter'].forEach(id => {
-      byId(id).addEventListener('input', renderManagers);
-      byId(id).addEventListener('change', renderManagers);
-    });
-
-    // Compare
-    byId('compare-select-0').addEventListener('change', e => { state.compareIds[0] = e.target.value; renderCompare(); });
-    byId('compare-select-1').addEventListener('change', e => { state.compareIds[1] = e.target.value; renderCompare(); });
 
     // Modals
     byId('btn-close-modal').addEventListener('click', () => byId('player-modal').classList.add('hidden'));
@@ -2323,7 +2014,6 @@
     byId('btn-prog-auto').addEventListener('click', () => { state.modalProg = getDefaultAutoProg(getPlayer(state.modalPlayerId)); renderPlayerModal(); });
     byId('btn-prog-reset').addEventListener('click', () => { state.modalProg = { sho:0,pas:0,dri:0,dex:0,lbs:0,aer:0,def:0,gk1:0,gk2:0,gk3:0 }; renderPlayerModal(); });
 
-    // Custom player photo upload in Modal
     byId('modal-photo-upload').addEventListener('change', e => {
       const f = e.target.files[0];
       if (!f || !state.modalPlayerId) return;
@@ -2344,9 +2034,6 @@
       r.readAsDataURL(f);
     });
 
-    byId('btn-modal-compare').addEventListener('click', () => {
-      if (state.modalPlayerId) { state.compareIds = [state.compareIds[1], state.modalPlayerId]; byId('player-modal').classList.add('hidden'); renderCompare(); switchTab('compare'); }
-    });
     byId('btn-modal-add-squad').addEventListener('click', () => {
       const p = getPlayer(state.modalPlayerId);
       if (p) {
@@ -2360,116 +2047,7 @@
         }
         byId('player-modal').classList.add('hidden');
         renderAll();
-        switchTab('squad');
       }
-    });
-
-    // Importer & Exporter wiring
-    byId('import-players-file').addEventListener('change', e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        try {
-          const txt = ev.target.result;
-          const rows = f.name.endsWith('.csv') ? parseCSV(txt) : JSON.parse(txt);
-          if (!Array.isArray(rows) || !rows.length) throw new Error('Empty dataset');
-          importPlayerRecords(rows);
-          rebuildPlayerMap();
-        } catch (err) { showImportFeedback('Import error: ' + err.message); }
-      };
-      r.readAsText(f);
-    });
-
-    byId('import-coaches-file').addEventListener('change', e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        try {
-          const rows = JSON.parse(ev.target.result);
-          if (!Array.isArray(rows) || !rows.length) throw new Error('Invalid coach JSON');
-          rows.forEach((m, i) => {
-            m.id = m.id || ('imp_m_' + Date.now() + '_' + i);
-            m.prof = m.prof || { 'Quick Counter': 85, 'Long Ball Counter': 80, 'Possession Game': 75, 'Out Wide': 75, 'Long Ball': 65 };
-            m.bestStyle = m.bestStyle || 'Quick Counter';
-            m.boostVal = m.boostVal || 3;
-            MANAGERS.unshift(m);
-          });
-          localStorage.setItem(STORAGE_KEY_MANAGERS, JSON.stringify(rows));
-          showImportFeedback(`Imported ${rows.length} coach(es)!`);
-          renderAll();
-        } catch (err) { showImportFeedback('Coach import error: ' + err.message); }
-      };
-      r.readAsText(f);
-    });
-
-    byId('btn-import-paste').addEventListener('click', () => {
-      try {
-        const rows = JSON.parse(byId('import-paste-json').value);
-        if (!Array.isArray(rows)) throw new Error('Paste a JSON array [ ... ]');
-        importPlayerRecords(rows);
-        rebuildPlayerMap();
-      } catch (err) { showImportFeedback('JSON Error: ' + err.message); }
-    });
-
-    byId('toggle-auto-portraits').addEventListener('change', () => {
-      autoPortraitBlocked = false;
-      renderAll();
-    });
-
-    byId('import-bulk-images').addEventListener('change', e => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      let matched = 0, processed = 0;
-      const savedPhotos = JSON.parse(localStorage.getItem(STORAGE_KEY_PHOTOS) || '{}');
-      files.forEach(file => {
-        const stem = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[_-]+/g, ' ').trim();
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const targets = PLAYERS.filter(p => p.name.toLowerCase().includes(stem) || stem.includes(p.name.split(' ').pop().toLowerCase()));
-          if (targets.length) {
-            targets.slice(0, 5).forEach(p => {
-              p.image = ev.target.result;
-              savedPhotos[p.id] = p.image;
-            });
-            matched++;
-          }
-          processed++;
-          if (processed === files.length) {
-            try { localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(savedPhotos)); } catch (err) {}
-            showImportFeedback(`Matched ${matched} of ${files.length} uploaded card image(s) to players!`);
-            renderAll();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    });
-
-    byId('btn-reset-db').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY_PLAYERS);
-      localStorage.removeItem(STORAGE_KEY_MANAGERS);
-      localStorage.removeItem(STORAGE_KEY_PHOTOS);
-      PLAYERS = RAW_PLAYERS.map(expandPlayer);
-      MANAGERS = [...DEFAULT_MANAGERS];
-      rebuildPlayerMap();
-      loadEmbeddedKaggleDataset();
-      showImportFeedback('Reset to full built-in + Kaggle eFootball database.');
-    });
-
-    byId('btn-dl-player-json').addEventListener('click', () => {
-      downloadFile('efscout_players_template.json', JSON.stringify([PLAYERS[0], PLAYERS[90]], null, 2));
-    });
-    byId('btn-dl-player-csv').addEventListener('click', () => {
-      const header = 'name,club,nat,pos,tier,playstyle,maxOvr,height,weight,age,oa,bc,dr,tp,lp,loft,fin,head,sp,curl,da,tac,agg,de,spd,acc,kp,jmp,phys,bal,sta,gka,gkc,gkp,gkr,gkrch,image';
-      const sample = 'Zinedine Zidane,Madrid Epic,FRA,AMF,Epic,Creative Playmaker,105,185,80,29,92,98,97,98,95,93,88,80,88,91,68,66,70,68,85,86,88,82,87,90,89,40,40,40,40,40,';
-      downloadFile('efscout_players_template.csv', header + '\n' + sample, 'text/csv');
-    });
-    byId('btn-dl-coach-json').addEventListener('click', () => {
-      downloadFile('efscout_coaches_template.json', JSON.stringify([MANAGERS[0]], null, 2));
-    });
-    byId('btn-export-full-json').addEventListener('click', () => {
-      downloadFile('efscout_full_database.json', JSON.stringify({ players: PLAYERS.slice(0, 2000), managers: MANAGERS }, null, 2));
     });
 
     /* =========================================================================
@@ -2564,7 +2142,6 @@
     }
 
     // Init
-    switchTab('scanner');
     renderAll();
     loadEmbeddedKaggleDataset();
   </script>
