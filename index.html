@@ -6,6 +6,7 @@
   <title>eFScout Hub — Full eFootball 27 DB, 26 Stats, Squad Builder &amp; Team Scanner</title>
   <meta name="description" content="eFootball companion app with 100+ players, 22 coaches, all 26 eFootball stats, 13-position heatmap, progression point calculator, squad builder, team screenshot recommender, and JSON/CSV data importer." />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
         :root {
       --background: #0b1120;
@@ -219,11 +220,22 @@
                 <rect x="24" y="118" width="52" height="19" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
                 <rect x="36" y="130" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.6" />
               </svg>
+              <!-- Glowing Link-Up Connection Lines -->
+              <svg id="rec-pitch-linkups" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
               <div id="rec-pitch-nodes" class="absolute inset-0"></div>
             </div>
 
             <!-- Tactical Instructions Strip -->
             <div id="rec-pitch-tactics" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+
+            <!-- Best Link-Up Plays From Your Screen -->
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white">⚡ Best Link-Up Plays From Your Screen</span>
+                <span id="rec-linkup-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#142a2e] text-[#a3e635]">Manager Link-Up Ready</span>
+              </div>
+              <div id="rec-linkup-panel" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+            </div>
           </div>
 
           <!-- Squad Health & Weaknesses -->
@@ -1273,33 +1285,104 @@
     /* =========================================================================
        SCREENSHOT HANDLER & SAMPLE GENERATOR
        ========================================================================= */
-    function handleScreenshotImage(imgSrc, isSample = false) {
+    async function handleScreenshotImage(imgSrc, isSample = false) {
       byId('screenshot-preview').src = imgSrc;
       byId('screenshot-preview').classList.remove('hidden');
       byId('upload-placeholder').classList.add('hidden');
       byId('scan-overlay').classList.remove('hidden');
       byId('scan-status-badge').textContent = 'Scanning...';
 
-      const steps = ['Detecting pitch boundaries & formation grid...', 'Reading card tiers & positions...', 'Computing 26-stat weakness audit...'];
-      let step = 0;
-      byId('scan-step-label').textContent = steps[0];
-      const iv = setInterval(() => {
-        step++;
-        if (step < steps.length) byId('scan-step-label').textContent = steps[step];
-        else {
-          clearInterval(iv);
+      if (isSample) {
+        byId('scan-step-label').textContent = 'Loading sample Game Plan...';
+        setTimeout(() => {
           byId('scan-overlay').classList.add('hidden');
-          byId('scan-status-badge').textContent = isSample ? 'Sample Scanned (11/11)' : 'Scanned (11/11)';
-          if (isSample) {
-            state.formation = '4-2-1-3';
-            byId('scan-formation').value = '4-2-1-3';
-                        state.squadIds = ['p10','p33','p26','p19','p40','p52','p66','p78','p82','p102','p88'];
-          } else {
-            remapSquadToFormation(state.formation);
-          }
+          state.formation = '4-2-1-3';
+          byId('scan-formation').value = '4-2-1-3';
+          state.squadIds = ['p10','p33','p26','p19','p40','p52','p66','p78','p82','p102','p88'];
+          byId('scan-status-badge').textContent = 'Sample Scanned (11/11)';
           renderAll();
+        }, 650);
+        return;
+      }
+
+      try {
+        byId('scan-step-label').textContent = 'OCR reading formation, playstyle & players from your screen...';
+        let ocrText = '';
+        if (window.Tesseract) {
+          const res = await Tesseract.recognize(imgSrc, 'eng', {
+            logger: m => {
+              if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                byId('scan-step-label').textContent = `Reading your screenshot... ${Math.round(m.progress * 100)}%`;
+              }
+            }
+          });
+          ocrText = (res && res.data && res.data.text) ? res.data.text : '';
         }
-      }, 420);
+
+        const lower = ocrText.toLowerCase();
+
+        // 1. Detect Formation from screenshot text (e.g. 4-1-2-3, 4-2-1-3, 4-3-3, etc.)
+        const formMatch = ocrText.match(/\b(4-2-1-3|4-3-3|4-1-2-3|4-3-1-2|4-4-2|3-2-3-2)\b/);
+        if (formMatch && FORMATIONS[formMatch[1]]) {
+          state.formation = formMatch[1];
+          byId('scan-formation').value = state.formation;
+        }
+
+        // 2. Detect Team Playstyle from screenshot text
+        const styles = ['Quick Counter', 'Long Ball Counter', 'Possession Game', 'Out Wide', 'Long Ball'];
+        const foundStyle = styles.find(st => lower.includes(st.toLowerCase()));
+        if (foundStyle) {
+          state.playstyle = foundStyle;
+          byId('scan-playstyle').value = foundStyle;
+        }
+
+        // 3. Match player surnames/names visible in the screenshot against top database players
+        const cleanTokens = lower.replace(/[^a-z\u00c0-\u024f\s]/g, ' ').split(/\s+/).filter(t => t.length >= 4);
+        const tokenSet = new Set(cleanTokens);
+        const matchedPlayers = [];
+        const seenIds = new Set();
+
+        // Search prioritized top 600 players first for accurate matches
+        const searchPool = PLAYERS.slice(0, 600);
+        for (const p of searchPool) {
+          if (seenIds.has(p.id)) continue;
+          const parts = p.name.toLowerCase().replace(/[^a-z\u00c0-\u024f\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4);
+          const last = parts[parts.length - 1];
+          if (last && tokenSet.has(last)) {
+            matchedPlayers.push(p);
+            seenIds.add(p.id);
+            if (matchedPlayers.length >= 11) break;
+          }
+        }
+
+        remapSquadToFormation(state.formation);
+        if (matchedPlayers.length > 0) {
+          const slots = FORMATIONS[state.formation];
+          const usedSlots = new Set();
+          matchedPlayers.forEach(mp => {
+            let bestSlot = -1, bestScore = -999;
+            slots.forEach((s, idx) => {
+              if (usedSlots.has(idx)) return;
+              const sc = effectiveOvr(mp, s.role) + (mp.pos === s.role ? 8 : 0);
+              if (sc > bestScore) { bestScore = sc; bestSlot = idx; }
+            });
+            if (bestSlot !== -1) {
+              usedSlots.add(bestSlot);
+              state.squadIds[bestSlot] = mp.id;
+            }
+          });
+        }
+
+        byId('scan-overlay').classList.add('hidden');
+        byId('scan-status-badge').textContent = `OCR: ${state.formation} · ${matchedPlayers.length} matched`;
+        renderAll();
+      } catch (err) {
+        console.error('OCR scan error:', err);
+        byId('scan-overlay').classList.add('hidden');
+        remapSquadToFormation(state.formation);
+        byId('scan-status-badge').textContent = 'Scanned (Tap slots to adjust)';
+        renderAll();
+      }
     }
 
     function generateSampleSquadScreenshot() {
@@ -2090,6 +2173,86 @@
           <div class="font-bold text-[#a3e635] truncate">${cfPlayer ? `Counter Target: ${cfPlayer.name.split(' ').pop()} · ` : ''}${tipText}</div>
         </div>
       `;
+
+      // ---- Best Link-Up Plays Engine (Centerpiece ↔ Key Man + Pitch SVG Lines) ----
+      const findSlotIdx = roles => plan.slots.findIndex((s, i) => roles.includes(s.role) && plan.assigned[i]);
+      const findBestSlotIdx = (roles, statKey) => {
+        let bestI = -1, bestV = -1;
+        plan.slots.forEach((s, i) => {
+          const p = plan.assigned[i];
+          if (p && roles.includes(s.role) && p.s[statKey] > bestV) { bestV = p.s[statKey]; bestI = i; }
+        });
+        return bestI;
+      };
+
+      const linkups = [];
+      const creatorIdx = findBestSlotIdx(['AMF', 'CMF', 'DMF'], 'lp');
+      const strikerIdx = findBestSlotIdx(['CF', 'SS'], 'oa');
+      if (creatorIdx !== -1 && strikerIdx !== -1 && creatorIdx !== strikerIdx) {
+        const a = plan.assigned[creatorIdx], b = plan.assigned[strikerIdx];
+        const syn = Math.min(99, Math.round((a.s.lp + b.s.oa + b.s.spd) / 3 + 4));
+        const type = state.playstyle === 'Long Ball Counter' ? 'Over-the-Top Through Ball' : state.playstyle === 'Possession Game' ? 'Quick 1-2 Triangle' : 'Aggressive Centering Link-Up';
+        linkups.push({
+          idxA: creatorIdx, idxB: strikerIdx, color: '#a3e635',
+          title: type, roleLabel: 'Centerpiece ↔ Key Man', syn,
+          a, b, tip: `Trigger L1/Pass from ${a.name.split(' ').pop()} (${plan.slots[creatorIdx].role}) into ${b.name.split(' ').pop()}'s run.`
+        });
+      }
+
+      const wingerIdx = findBestSlotIdx(['LWF', 'RWF', 'LMF', 'RMF'], 'spd');
+      const flankBackIdx = wingerIdx !== -1
+        ? findSlotIdx(plan.slots[wingerIdx].x < 50 ? ['LB', 'AMF', 'CMF'] : ['RB', 'AMF', 'CMF'])
+        : -1;
+      if (wingerIdx !== -1 && flankBackIdx !== -1 && wingerIdx !== flankBackIdx) {
+        const a = plan.assigned[flankBackIdx], b = plan.assigned[wingerIdx];
+        const syn = Math.min(99, Math.round((a.s.loft + b.s.spd + b.s.dr) / 3 + 3));
+        linkups.push({
+          idxA: flankBackIdx, idxB: wingerIdx, color: '#38bdf8',
+          title: 'Diagonal Flank Link-Up', roleLabel: 'Overlap ↔ Winger', syn,
+          a, b, tip: `Switch play from ${a.name.split(' ').pop()} to isolate ${b.name.split(' ').pop()} 1v1 wide.`
+        });
+      }
+
+      const dmfIdx = findSlotIdx(['DMF', 'CMF']);
+      const cbIdx = findBestSlotIdx(['CB'], 'da');
+      if (dmfIdx !== -1 && cbIdx !== -1 && dmfIdx !== cbIdx) {
+        const a = plan.assigned[cbIdx], b = plan.assigned[dmfIdx];
+        const syn = Math.min(99, Math.round((a.s.da + b.s.da + b.s.lp) / 3 + 3));
+        linkups.push({
+          idxA: cbIdx, idxB: dmfIdx, color: '#f59e0b',
+          title: 'Build-Up Shield Link', roleLabel: 'Backline ↔ Pivot', syn,
+          a, b, tip: `Use ${a.name.split(' ').pop()} → ${b.name.split(' ').pop()} to beat the high press safely.`
+        });
+      }
+
+      // Draw glowing dashed SVG link-up lines on the 2D pitch
+      const svgEl = byId('rec-pitch-linkups');
+      if (svgEl) {
+        svgEl.innerHTML = linkups.map(lu => {
+          const sA = plan.slots[lu.idxA], sB = plan.slots[lu.idxB];
+          return `
+            <line x1="${sA.x}" y1="${sA.y}" x2="${sB.x}" y2="${sB.y}" stroke="${lu.color}" stroke-width="1.3" stroke-opacity="0.35" />
+            <line x1="${sA.x}" y1="${sA.y}" x2="${sB.x}" y2="${sB.y}" stroke="${lu.color}" stroke-width="0.65" stroke-dasharray="2.2,1.6" stroke-opacity="0.95" />
+          `;
+        }).join('');
+      }
+
+      // Render Best Link-Up Plays cards
+      if (byId('rec-linkup-panel')) {
+        if (linkups[0]) byId('rec-linkup-badge').textContent = `Top Link-Up: ${linkups[0].title} (${linkups[0].syn}%)`;
+        byId('rec-linkup-panel').innerHTML = linkups.map(lu => `
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[11px]">
+              <span class="font-extrabold truncate" style="color:${lu.color};">${lu.title}</span>
+              <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-white shrink-0">${lu.syn}%</span>
+            </div>
+            <div class="text-xs font-bold text-white truncate">
+              ${lu.a.name.split(' ').pop()} <span style="color:${lu.color};">↔</span> ${lu.b.name.split(' ').pop()}
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${lu.tip}</div>
+          </div>
+        `).join('');
+      }
 
       // Update toggle styles
       const bOwn = byId('btn-pitch-mode-own'), bUp = byId('btn-pitch-mode-upgraded');
