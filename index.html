@@ -1048,7 +1048,26 @@
         });
     }
 
+    const FULL_CARDS_MAP = {"messi": "cards/messi.png", "mbapp\u00e9": "cards/mbappe.png", "mbappe": "cards/mbappe.png", "haaland": "cards/haaland.png", "yamal": "cards/yamal.png", "vin\u00edcius": "cards/vinicius.png", "vinicius": "cards/vinicius.png", "bellingham": "cards/bellingham.png", "rice": "cards/rice.png", "saliba": "cards/saliba.png", "courtois": "cards/courtois.png", "mart\u00ednez": "cards/lautaro.png", "martinez": "cards/lautaro.png", "vitinha": "cards/vitinha.png", "musiala": "cards/musiala.png", "raphinha": "cards/raphinha.png", "ara\u00fajo": "cards/araujo.png", "araujo": "cards/araujo.png", "lewandowski": "cards/lewandowski.png", "kim min-jae": "cards/kim_min_jae.png", "min-jae": "cards/kim_min_jae.png"};
+    function getFullCardUrl(p) {
+      if (!p) return null;
+      if (p.fullCard) return p.fullCard;
+      const n = p.name.toLowerCase();
+      for (const [k, url] of Object.entries(FULL_CARDS_MAP)) {
+        if (n.includes(k)) return url;
+      }
+      return null;
+    }
+
     function renderPlayerCardArt(p, ovrOverride = null, sizeClass = 'w-16 h-22') {
+      const fullCardUrl = getFullCardUrl(p);
+      if (fullCardUrl) {
+        return `
+          <div class="relative ${sizeClass} rounded-lg overflow-hidden shrink-0 shadow-md select-none bg-[#0b1120]">
+            <img src="${fullCardUrl}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+        `;
+      }
       const [bg1, bg2, accent, glow] = getTierColors(p.tier);
       const [kit1, kit2] = getKitColors(p.club);
       const ovr = ovrOverride ?? effectiveOvr(p, p.pos);
