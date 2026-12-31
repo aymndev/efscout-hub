@@ -227,11 +227,24 @@
             <div id="audit-warnings" class="space-y-2"></div>
           </div>
 
+          <!-- 4. Best Coach Chosen for Your Team -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold">4. Best Players Chosen for Your Team</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Matched to your formation, playstyle, and weakest positions.</p>
+                <h2 class="text-sm font-bold">4. Best Coach Chosen for Your Team</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Analyzes your XI's speed, passing, crossing &amp; formation to pick the optimal booster coach.</p>
+              </div>
+              <span id="best-coach-style-tag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--primary)]">Best Tactic: Quick Counter</span>
+            </div>
+            <div id="best-coach-rec"></div>
+          </div>
+
+          <!-- 5. Best Players Chosen for Your Team -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">5. Best Players Chosen for Your Team</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Matched from 33,148 players + 1-click web lookup on eFHUB, eFootballDB &amp; YouTube builds.</p>
               </div>
               <span id="recs-count-label" class="text-xs text-[var(--muted-foreground)]">Top 5 upgrades</span>
             </div>
@@ -1369,13 +1382,86 @@
         return `<div class="px-3 py-2 rounded-lg text-xs font-medium" style="${st}">${w.text}</div>`;
       }).join('');
 
+      // ---- Best Coach Recommendation Engine ----
+      const avgSpd = currentPlayers.reduce((a, p) => a + (p ? p.s.spd : 75), 0) / currentPlayers.length;
+      const avgPass = currentPlayers.reduce((a, p) => a + (p ? p.s.lp : 75), 0) / currentPlayers.length;
+      const avgLoft = currentPlayers.reduce((a, p) => a + (p ? p.s.loft : 75), 0) / currentPlayers.length;
+      const avgDef = currentPlayers.reduce((a, p) => a + (p ? p.s.da : 70), 0) / currentPlayers.length;
+
+      let idealStyle = state.playstyle;
+      if (avgSpd >= 87 && avgDef >= 72) idealStyle = 'Quick Counter';
+      else if (avgPass >= 85 && avgSpd < 86) idealStyle = 'Possession Game';
+      else if (avgLoft >= 84) idealStyle = 'Out Wide';
+      else if (avgSpd >= 84) idealStyle = 'Long Ball Counter';
+
+      const scoredCoaches = MANAGERS.map(m => {
+        const styleProf = m.prof[state.playstyle] || 70;
+        const idealProf = m.prof[idealStyle] || 70;
+        const formBonus = m.formation === state.formation ? 8 : 0;
+        const score = styleProf * 1.4 + idealProf * 0.6 + m.boostVal * 4 + formBonus;
+        const fitPct = Math.min(99, Math.max(80, Math.round(62 + (score - 150) * 0.52)));
+        const why = [];
+        why.push(`${styleProf} ${state.playstyle} proficiency`);
+        if (m.formation === state.formation) why.push(`Matches your ${state.formation} formation`);
+        why.push(`Booster: ${m.booster}`);
+        return { m, score, fitPct, why };
+      }).sort((a, b) => b.score - a.score);
+
+      const bestC = scoredCoaches[0];
+      const runners = scoredCoaches.slice(1, 3);
+      if (bestC && byId('best-coach-rec')) {
+        byId('best-coach-style-tag').textContent = `Ideal Tactic: ${idealStyle}`;
+        const qName = encodeURIComponent(bestC.m.name + ' eFootball manager');
+        const isCurrent = bestC.m.id === state.activeManagerId;
+        byId('best-coach-rec').innerHTML = `
+          <div class="rounded-xl border border-[var(--primary)] bg-[var(--content)] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderCoachCardArt(bestC.m)}
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-bold">${bestC.m.name}</span>
+                  <span class="px-1.5 py-0.5 rounded text-xs font-bold font-mono" style="background:rgba(16,185,129,0.16);color:var(--success);">${bestC.fitPct}% Squad Fit</span>
+                  <span class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--primary)]">${bestC.m.booster}</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">${bestC.m.club} · Best Style: <strong>${bestC.m.bestStyle} (${bestC.m.prof[bestC.m.bestStyle]})</strong></div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${bestC.why.map(w => `<span class="px-2 py-0.5 rounded-md text-xs bg-[var(--card)] border border-[var(--border)]">${w}</span>`).join('')}
+                </div>
+                <div class="flex flex-wrap gap-2 pt-0.5 text-[11px]">
+                  <a href="https://www.google.com/search?q=site:efhub.com+${qName}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Search on eFHUB ↗</a>
+                  <a href="https://www.youtube.com/results?search_query=${qName}+best+formation" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">YouTube Tactics ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="selectManager('${bestC.m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${isCurrent ? 'bg-[var(--secondary)] text-[var(--secondary-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90'}">
+                ${isCurrent ? 'Active Coach ✓' : 'Apply Best Coach'}
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+            ${runners.map(r => `
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold truncate">${r.m.name} <span class="font-mono text-[var(--success)]">${r.fitPct}%</span></div>
+                  <div class="text-[var(--muted-foreground)] truncate">${r.m.bestStyle} (${r.m.prof[r.m.bestStyle]}) · ${r.m.booster}</div>
+                </div>
+                <button onclick="selectManager('${r.m.id}')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">Use</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
       byId('recs-count-label').textContent = topRecs.length ? `Top ${topRecs.length} upgrades` : 'Maxed for this Card Pool!';
       if (!topRecs.length) {
         byId('recommendations-list').innerHTML = `<div class="p-6 text-center rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">Your XI already uses the strongest players for this Card Pool.</div>`;
         return;
       }
 
-      byId('recommendations-list').innerHTML = topRecs.map((rec, idx) => `
+      byId('recommendations-list').innerHTML = topRecs.map((rec, idx) => {
+        const pq = encodeURIComponent(rec.candidate.name + ' eFootball');
+        return `
         <div class="rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${getTierClass(rec.candidate.tier)}">
           <div class="flex items-center gap-3 min-w-0">
             <div onclick="openPlayerModal('${rec.candidate.id}')" class="cursor-pointer">${renderPlayerCardArt(rec.candidate, rec.newOvr, 'w-14 h-20')}</div>
@@ -1390,14 +1476,19 @@
               <div class="flex flex-wrap gap-1.5">
                 ${rec.reasons.map(r => `<span class="px-2 py-0.5 rounded-md text-xs bg-[var(--content)] border border-[var(--border)]">${r}</span>`).join('')}
               </div>
+              <div class="flex flex-wrap gap-2.5 pt-0.5 text-[11px]">
+                <a href="https://www.google.com/search?q=site:efhub.com+${pq}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">eFHUB ↗</a>
+                <a href="https://www.google.com/search?q=site:efootballdb.com+${pq}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">eFootballDB ↗</a>
+                <a href="https://www.youtube.com/results?search_query=${pq}+best+build" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">YouTube Build ↗</a>
+              </div>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button onclick="openPlayerModal('${rec.candidate.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">26 Stats</button>
             <button onclick="applyRecommendation(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Apply</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     window.applyRecommendation = idx => {
